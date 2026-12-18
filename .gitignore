@@ -1,0 +1,21 @@
+# secrets and local settings
+.env
+*.pem
+
+# backend
+backend/uploads/
+backend/bin/
+*.out
+
+# frontend
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+
+# editors and system files
+.DS_Store
+.idea/
+.vscode/

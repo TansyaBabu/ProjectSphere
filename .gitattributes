@@ -1,0 +1,7 @@
+* text=auto eol=lf
+backend/ent/** linguist-generated=true
+backend/ent/schema/** linguist-generated=false
+backend/internal/docs/ui/swagger-ui* linguist-vendored=true
+*.png binary
+*.webm binary
+*.mp4 binary
