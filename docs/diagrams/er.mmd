@@ -1,0 +1,144 @@
+erDiagram
+    tenants ||--o{ users : employs
+    tenants ||--o{ role_permissions : configures
+    tenants ||--o{ support_grants : authorizes
+    tenants ||--o{ projects : owns
+    tenants ||--o{ audit_logs : records
+    users ||--o{ sessions : opens
+    users ||--o{ support_grants : grants
+    users ||--o{ projects : manages
+    users ||--o{ project_members : "belongs to"
+    projects ||--o{ project_members : has
+    projects ||--o{ tasks : contains
+    users |o--o{ tasks : "is assigned"
+    tasks ||--o{ comments : has
+    tasks ||--o{ attachments : has
+    users ||--o{ comments : writes
+    users ||--o{ attachments : uploads
+    users ||--o{ notifications : receives
+    projects |o--o{ notifications : about
+    tasks |o--o{ notifications : about
+
+    tenants {
+        uuid id PK
+        varchar slug UK
+        varchar name
+        varchar contact_name
+        varchar contact_email
+        varchar contact_phone
+        varchar address
+        varchar website
+        varchar status "active, inactive"
+    }
+    users {
+        uuid id PK
+        uuid tenant_id FK "null only for super_admin"
+        varchar email UK
+        varchar password_hash "bcrypt"
+        varchar name
+        varchar role
+        varchar job_title
+        varchar phone
+        boolean active
+        timestamptz last_login_at
+    }
+    sessions {
+        uuid id PK
+        uuid user_id FK
+        timestamptz expires_at
+        timestamptz revoked_at
+        varchar ip
+        varchar user_agent
+    }
+    role_permissions {
+        uuid id PK
+        uuid tenant_id FK
+        varchar role "unique with tenant and permission"
+        varchar permission
+        boolean allowed
+    }
+    support_grants {
+        uuid id PK
+        uuid tenant_id FK
+        uuid granted_by FK
+        varchar reason
+        timestamptz expires_at
+        timestamptz revoked_at
+    }
+    projects {
+        uuid id PK
+        uuid tenant_id FK
+        varchar code "unique per tenant"
+        varchar name
+        varchar description
+        varchar status
+        varchar priority
+        date start_date
+        date end_date
+        uuid manager_id FK
+        uuid created_by FK
+    }
+    project_members {
+        uuid id PK
+        uuid tenant_id FK
+        uuid project_id FK "unique with user"
+        uuid user_id FK
+    }
+    tasks {
+        uuid id PK
+        uuid tenant_id FK
+        uuid project_id FK
+        varchar title
+        varchar description
+        varchar status
+        varchar priority
+        date due_date
+        timestamptz completed_at
+        uuid assignee_id FK
+        uuid created_by FK
+    }
+    comments {
+        uuid id PK
+        uuid tenant_id FK
+        uuid task_id FK
+        uuid author_id FK
+        varchar body
+    }
+    attachments {
+        uuid id PK
+        uuid tenant_id FK
+        uuid task_id FK
+        uuid uploaded_by FK
+        varchar file_name
+        varchar storage_key UK
+        varchar content_type
+        bigint size_bytes
+        varchar sha256
+    }
+    notifications {
+        uuid id PK
+        uuid tenant_id FK
+        uuid user_id FK
+        uuid project_id FK
+        uuid task_id FK
+        varchar kind
+        varchar message
+        timestamptz read_at
+    }
+    audit_logs {
+        uuid id PK
+        uuid tenant_id FK "null for platform events"
+        uuid actor_id "no FK, history stays"
+        varchar actor_name
+        varchar action
+        varchar entity_type
+        uuid entity_id
+        uuid project_id
+        varchar summary
+        varchar ip
+    }
+    platform_settings {
+        uuid id PK
+        varchar key UK
+        varchar value
+    }
