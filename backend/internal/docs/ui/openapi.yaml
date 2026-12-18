@@ -1,0 +1,2743 @@
+openapi: 3.0.3
+info:
+  title: ProjectSphere API
+  version: 1.0.0
+  description: 'Multi-tenant project and team management.
+
+
+    Sign in with `POST /auth/login`, then press Authorize and paste the token. The organization is always taken
+    from the signed-in account; no request accepts a tenant id. Records of other organizations answer 404.'
+servers:
+- url: /api/v1
+security:
+- bearer: []
+paths:
+  /health:
+    servers:
+    - url: /
+    get:
+      tags:
+      - System
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: The database cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /settings/public:
+    get:
+      tags:
+      - System
+      summary: Settings shown before sign-in
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSettings'
+      security: []
+  /auth/login:
+    post:
+      tags:
+      - Account
+      summary: Sign in
+      description: One sign-in for all roles. The server finds role and organization from the account; `redirect`
+        names the right dashboard.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+      security: []
+  /auth/logout:
+    post:
+      tags:
+      - Account
+      summary: Sign out and end the session
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /auth/me:
+    get:
+      tags:
+      - Account
+      summary: Own profile, organization and permissions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    put:
+      tags:
+      - Account
+      summary: Edit own profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /auth/change-password:
+    post:
+      tags:
+      - Account
+      summary: Change own password
+      description: Ends all other sessions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /admin/dashboard:
+    get:
+      tags:
+      - Platform administration
+      summary: Platform totals and recent activity
+      description: 'Who: super admin.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformDashboard'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /admin/tenants:
+    get:
+      tags:
+      - Platform administration
+      summary: List organizations
+      description: 'Who: super admin.'
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - active
+          - inactive
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/page_size'
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - name
+          - status
+          - created_at
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantList'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    post:
+      tags:
+      - Platform administration
+      summary: Register an organization with its first admin
+      description: 'Who: super admin.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTenantRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /admin/tenants/{id}:
+    get:
+      tags:
+      - Platform administration
+      summary: One organization
+      description: 'Who: super admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+    put:
+      tags:
+      - Platform administration
+      summary: Edit an organization
+      description: 'Who: super admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+  /admin/tenants/{id}/status:
+    patch:
+      tags:
+      - Platform administration
+      summary: Activate or deactivate an organization
+      description: 'Deactivation signs out all of its users. Who: super admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+  /admin/tenants/{id}/support-view:
+    get:
+      tags:
+      - Platform administration
+      summary: Read-only support view
+      description: 'Works only while an admin of that organization has authorized support access. Each visit is
+        recorded in both histories. Who: super admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportView'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /admin/settings:
+    get:
+      tags:
+      - Platform administration
+      summary: Platform settings
+      description: 'Who: super admin.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    put:
+      tags:
+      - Platform administration
+      summary: Change platform settings
+      description: 'Who: super admin.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /admin/audit-logs:
+    get:
+      tags:
+      - Platform administration
+      summary: Platform activity
+      description: 'Who: super admin.'
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: entity_type
+        in: query
+        schema:
+          type: string
+          enum:
+          - tenant
+          - settings
+          - organization
+          - user
+          - project
+          - task
+          - comment
+          - attachment
+      - name: actor_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+          example: '2026-01-31'
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+          example: '2026-01-31'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/page_size'
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - created_at
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditList'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /organization:
+    get:
+      tags:
+      - Organization
+      summary: Own organization
+      description: 'Who: any user of the organization.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    put:
+      tags:
+      - Organization
+      summary: Edit own organization
+      description: 'Who: organization admin.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /organization/permissions:
+    get:
+      tags:
+      - Organization
+      summary: Role permissions
+      description: 'Who: organization admin.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permissions'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    put:
+      tags:
+      - Organization
+      summary: Change role permissions
+      description: 'Takes effect on the next request of each user. Who: organization admin.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PermissionsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permissions'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /organization/support-access:
+    get:
+      tags:
+      - Organization
+      summary: Current support access
+      description: 'Who: organization admin.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportAccess'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    post:
+      tags:
+      - Organization
+      summary: Authorize platform support for a limited time
+      description: 'Who: organization admin.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportAccessRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportAccess'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+    delete:
+      tags:
+      - Organization
+      summary: End support access
+      description: 'Who: organization admin.'
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /users:
+    get:
+      tags:
+      - Users
+      summary: List users
+      description: 'Who: organization admin, project manager.'
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: role
+        in: query
+        schema:
+          type: string
+          enum:
+          - org_admin
+          - project_manager
+          - team_member
+      - name: active
+        in: query
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/page_size'
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - name
+          - email
+          - role
+          - created_at
+          - last_login_at
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserList'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    post:
+      tags:
+      - Users
+      summary: Add a user
+      description: 'Who: organization admin.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /users/{id}:
+    get:
+      tags:
+      - Users
+      summary: One user
+      description: 'Who: organization admin, project manager.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+    put:
+      tags:
+      - Users
+      summary: Edit a user and their role
+      description: 'Who: organization admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /users/{id}/status:
+    patch:
+      tags:
+      - Users
+      summary: Activate or deactivate a user
+      description: 'Who: organization admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /users/{id}/reset-password:
+    post:
+      tags:
+      - Users
+      summary: Set a new password for a user
+      description: 'Who: organization admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /projects:
+    get:
+      tags:
+      - Projects
+      summary: List visible projects
+      description: 'Who: any user of the organization; non-admins see projects they manage or belong to.'
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - planning
+          - active
+          - on_hold
+          - completed
+          - cancelled
+      - name: priority
+        in: query
+        schema:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          - critical
+      - name: manager_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/page_size'
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - name
+          - code
+          - status
+          - priority
+          - start_date
+          - end_date
+          - created_at
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectList'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    post:
+      tags:
+      - Projects
+      summary: Create a project
+      description: 'Who: permission `project.create`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /projects/{id}:
+    get:
+      tags:
+      - Projects
+      summary: One project with members
+      description: 'Who: any user of the organization.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+    put:
+      tags:
+      - Projects
+      summary: Edit a project
+      description: 'Who: permission `project.edit` in own project.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+    delete:
+      tags:
+      - Projects
+      summary: Delete a project with its tasks and files
+      description: 'Who: permission `project.delete` in own project.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /projects/{id}/members:
+    post:
+      tags:
+      - Projects
+      summary: Add a member
+      description: 'Who: permission `project.members` in own project.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /projects/{id}/members/{userId}:
+    delete:
+      tags:
+      - Projects
+      summary: Remove a member
+      description: 'Who: permission `project.members` in own project.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /tasks:
+    get:
+      tags:
+      - Tasks
+      summary: List visible tasks
+      description: 'Who: any user of the organization; team members see tasks assigned to them unless given `task.view_all`.'
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - todo
+          - in_progress
+          - in_review
+          - blocked
+          - done
+      - name: priority
+        in: query
+        schema:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          - critical
+      - name: project_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: assignee_id
+        in: query
+        schema:
+          type: string
+        description: A user id, or `me`
+      - name: unassigned
+        in: query
+        schema:
+          type: boolean
+      - name: overdue
+        in: query
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/page_size'
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - title
+          - status
+          - priority
+          - due_date
+          - created_at
+          - updated_at
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    post:
+      tags:
+      - Tasks
+      summary: Create a task
+      description: 'Who: permission `task.create` in own project.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /tasks/{id}:
+    get:
+      tags:
+      - Tasks
+      summary: One task
+      description: 'Who: any user of the organization.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+    put:
+      tags:
+      - Tasks
+      summary: Edit a task
+      description: 'Who: permission `task.edit` in own project.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+    delete:
+      tags:
+      - Tasks
+      summary: Delete a task
+      description: 'Who: permission `task.delete` in own project.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /tasks/{id}/status:
+    patch:
+      tags:
+      - Tasks
+      summary: Move a task to another status
+      description: 'Who: the assigned person, or permission `task.edit` in own project.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskStatusRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+  /tasks/{id}/comments:
+    get:
+      tags:
+      - Comments and attachments
+      summary: Comments of a task, oldest first
+      description: 'Who: any user of the organization.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/page_size'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentList'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+    post:
+      tags:
+      - Comments and attachments
+      summary: Add a comment
+      description: 'Who: permission `comment.create`.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+  /comments/{id}:
+    delete:
+      tags:
+      - Comments and attachments
+      summary: Delete a comment
+      description: 'Who: the author, or permission `task.edit` in own project.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /tasks/{id}/attachments:
+    get:
+      tags:
+      - Comments and attachments
+      summary: Files of a task
+      description: 'Who: any user of the organization.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Attachment'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+    post:
+      tags:
+      - Comments and attachments
+      summary: Upload a file
+      description: 'Who: permission `attachment.upload`.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attachment'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '413':
+          $ref: '#/components/responses/E413'
+        '415':
+          $ref: '#/components/responses/E415'
+        '422':
+          $ref: '#/components/responses/E422'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+  /attachments/{id}/download:
+    get:
+      tags:
+      - Comments and attachments
+      summary: Download a file
+      description: 'Who: any user of the organization.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: The file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /attachments/{id}:
+    delete:
+      tags:
+      - Comments and attachments
+      summary: Delete a file
+      description: 'Who: the uploader, or permission `task.edit` in own project.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /dashboard:
+    get:
+      tags:
+      - Dashboard, notifications and history
+      summary: Organization dashboard
+      description: 'Who: any user of the organization; numbers cover only what the caller can see.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /notifications:
+    get:
+      tags:
+      - Dashboard, notifications and history
+      summary: Own notifications
+      description: 'Who: any user of the organization.'
+      parameters:
+      - name: unread
+        in: query
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/page_size'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationList'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /notifications/unread-count:
+    get:
+      tags:
+      - Dashboard, notifications and history
+      summary: Number of unread notifications
+      description: 'Who: any user of the organization.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unread:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /notifications/{id}/read:
+    patch:
+      tags:
+      - Dashboard, notifications and history
+      summary: Mark one as read
+      description: 'Who: any user of the organization.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /notifications/read-all:
+    post:
+      tags:
+      - Dashboard, notifications and history
+      summary: Mark all as read
+      description: 'Who: any user of the organization.'
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /audit-logs:
+    get:
+      tags:
+      - Dashboard, notifications and history
+      summary: Activity history
+      description: 'Who: organization admin: everything; others need `audit.view` and see own projects.'
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: entity_type
+        in: query
+        schema:
+          type: string
+          enum:
+          - tenant
+          - settings
+          - organization
+          - user
+          - project
+          - task
+          - comment
+          - attachment
+      - name: actor_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+          example: '2026-01-31'
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+          example: '2026-01-31'
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/page_size'
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - created_at
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditList'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    page_size:
+      name: page_size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    E400:
+      description: Malformed request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E401:
+      description: Not signed in, or the session has ended
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: Not allowed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: Not found, or not visible to the caller
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Conflicts with current data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E413:
+      description: File too large
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E415:
+      description: File type not accepted
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: Some fields are not valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E429:
+      description: Too many sign-in attempts
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: validation_failed
+            message:
+              type: string
+            request_id:
+              type: string
+              format: uuid
+            fields:
+              type: object
+              additionalProperties:
+                type: string
+              description: Problems per field, for status 422
+          required:
+          - code
+          - message
+          - request_id
+      required:
+      - error
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - unavailable
+        database:
+          type: string
+          enum:
+          - up
+          - down
+    PublicSettings:
+      type: object
+      properties:
+        platform_name:
+          type: string
+        support_email:
+          type: string
+          format: email
+        max_upload_mb:
+          type: integer
+    Settings:
+      type: object
+      properties:
+        platform_name:
+          type: string
+          maxLength: 60
+        support_email:
+          type: string
+          format: email
+        max_upload_mb:
+          type: integer
+          minimum: 1
+          maximum: 50
+        session_hours:
+          type: integer
+          minimum: 1
+          maximum: 72
+      required:
+      - platform_name
+      - support_email
+      - max_upload_mb
+      - session_hours
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+      required:
+      - email
+      - password
+    UserRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          type: string
+        active:
+          type: boolean
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - super_admin
+          - org_admin
+          - project_manager
+          - team_member
+        job_title:
+          type: string
+        phone:
+          type: string
+        active:
+          type: boolean
+        last_login_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+    Me:
+      allOf:
+      - $ref: '#/components/schemas/User'
+      - type: object
+        properties:
+          organization:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              slug:
+                type: string
+            nullable: true
+          permissions:
+            type: array
+            items:
+              type: string
+              example: task.create
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        redirect:
+          type: string
+          example: /app/dashboard
+        user:
+          $ref: '#/components/schemas/Me'
+    ProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        job_title:
+          type: string
+        phone:
+          type: string
+      required:
+      - name
+    ChangePasswordRequest:
+      type: object
+      properties:
+        current_password:
+          type: string
+          format: password
+        new_password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+          description: Needs an upper-case letter, a lower-case letter and a number
+      required:
+      - current_password
+      - new_password
+    ResetPasswordRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+          description: Needs an upper-case letter, a lower-case letter and a number
+      required:
+      - password
+    StatusRequest:
+      type: object
+      properties:
+        active:
+          type: boolean
+      required:
+      - active
+    TenantRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        contact_name:
+          type: string
+        contact_email:
+          type: string
+          format: email
+        contact_phone:
+          type: string
+        address:
+          type: string
+        website:
+          type: string
+          format: uri
+      required:
+      - name
+      - contact_name
+      - contact_email
+    CreateTenantRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        contact_name:
+          type: string
+        contact_email:
+          type: string
+          format: email
+        contact_phone:
+          type: string
+        address:
+          type: string
+        website:
+          type: string
+          format: uri
+        slug:
+          type: string
+          pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+          description: Unique identifier. Made from the name when left out
+        admin_name:
+          type: string
+        admin_email:
+          type: string
+          format: email
+        admin_password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+          description: Needs an upper-case letter, a lower-case letter and a number
+      required:
+      - name
+      - contact_name
+      - contact_email
+      - admin_name
+      - admin_email
+      - admin_password
+    Tenant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 120
+        contact_name:
+          type: string
+        contact_email:
+          type: string
+          format: email
+        contact_phone:
+          type: string
+        address:
+          type: string
+        website:
+          type: string
+          format: uri
+        slug:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        created_at:
+          type: string
+          format: date-time
+        user_count:
+          type: integer
+          description: Platform area only
+        support_open:
+          type: boolean
+          description: Platform area only
+    Audit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        actor_name:
+          type: string
+        action:
+          type: string
+          example: task.created
+        entity_type:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+          nullable: true
+        project_id:
+          type: string
+          format: uuid
+          nullable: true
+        summary:
+          type: string
+        ip:
+          type: string
+          description: Admins only
+        created_at:
+          type: string
+          format: date-time
+    PlatformDashboard:
+      type: object
+      properties:
+        tenants:
+          type: integer
+        active_tenants:
+          type: integer
+        inactive_tenants:
+          type: integer
+        users:
+          type: integer
+        projects:
+          type: integer
+        tasks:
+          type: integer
+        recent_activity:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+    Permissions:
+      type: object
+      properties:
+        catalogue:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              label:
+                type: string
+              description:
+                type: string
+        roles:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: boolean
+    PermissionsRequest:
+      type: object
+      properties:
+        roles:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: boolean
+          example:
+            team_member:
+              task.create: true
+      required:
+      - roles
+    SupportAccessRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 300
+        hours:
+          type: integer
+          minimum: 1
+          maximum: 72
+      required:
+      - reason
+      - hours
+    SupportAccess:
+      type: object
+      properties:
+        active:
+          type: boolean
+        reason:
+          type: string
+        granted_by:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+    SupportView:
+      type: object
+      properties:
+        tenant:
+          $ref: '#/components/schemas/Tenant'
+        access:
+          $ref: '#/components/schemas/SupportAccess'
+        projects_by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        tasks_by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    UserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - org_admin
+          - project_manager
+          - team_member
+        job_title:
+          type: string
+        phone:
+          type: string
+      required:
+      - name
+      - email
+      - role
+    CreateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - org_admin
+          - project_manager
+          - team_member
+        job_title:
+          type: string
+        phone:
+          type: string
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+          description: Needs an upper-case letter, a lower-case letter and a number
+      required:
+      - name
+      - email
+      - role
+      - password
+    ProjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          minLength: 2
+          maxLength: 12
+          example: METRO
+        description:
+          type: string
+          maxLength: 4000
+        status:
+          type: string
+          enum:
+          - planning
+          - active
+          - on_hold
+          - completed
+          - cancelled
+        priority:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          - critical
+        start_date:
+          type: string
+          format: date
+          example: '2026-01-31'
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          example: '2026-01-31'
+          nullable: true
+        manager_id:
+          type: string
+          format: uuid
+          description: Defaults to the caller
+      required:
+      - name
+      - code
+      - status
+      - priority
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+          - planning
+          - active
+          - on_hold
+          - completed
+          - cancelled
+        priority:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          - critical
+        start_date:
+          type: string
+          format: date
+          example: '2026-01-31'
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          example: '2026-01-31'
+          nullable: true
+        manager:
+          $ref: '#/components/schemas/UserRef'
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserRef'
+          description: Single project only
+        member_count:
+          type: integer
+        task_count:
+          type: integer
+        done_count:
+          type: integer
+        progress:
+          type: integer
+          description: Percentage of tasks done
+        can_manage:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    MemberRequest:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+      required:
+      - user_id
+    TaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 8000
+        status:
+          type: string
+          enum:
+          - todo
+          - in_progress
+          - in_review
+          - blocked
+          - done
+        priority:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          - critical
+        due_date:
+          type: string
+          format: date
+          example: '2026-01-31'
+          nullable: true
+        assignee_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - title
+      - status
+      - priority
+    CreateTaskRequest:
+      type: object
+      properties:
+        project_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 8000
+        status:
+          type: string
+          enum:
+          - todo
+          - in_progress
+          - in_review
+          - blocked
+          - done
+        priority:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          - critical
+        due_date:
+          type: string
+          format: date
+          example: '2026-01-31'
+          nullable: true
+        assignee_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - project_id
+      - title
+      - status
+      - priority
+    TaskStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - todo
+          - in_progress
+          - in_review
+          - blocked
+          - done
+      required:
+      - status
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+          - todo
+          - in_progress
+          - in_review
+          - blocked
+          - done
+        priority:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          - critical
+        due_date:
+          type: string
+          format: date
+          example: '2026-01-31'
+          nullable: true
+        overdue:
+          type: boolean
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        project:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            code:
+              type: string
+        assignee:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/UserRef'
+        creator:
+          $ref: '#/components/schemas/UserRef'
+        can_edit:
+          type: boolean
+        can_delete:
+          type: boolean
+        can_move:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CommentRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 4000
+      required:
+      - body
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        body:
+          type: string
+        author:
+          $ref: '#/components/schemas/UserRef'
+        can_delete:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        file_name:
+          type: string
+        content_type:
+          type: string
+        size_bytes:
+          type: integer
+        sha256:
+          type: string
+        uploader:
+          $ref: '#/components/schemas/UserRef'
+        can_delete:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        message:
+          type: string
+        project_id:
+          type: string
+          format: uuid
+          nullable: true
+        task_id:
+          type: string
+          format: uuid
+          nullable: true
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+    Dashboard:
+      type: object
+      properties:
+        projects:
+          type: integer
+        tasks:
+          type: integer
+        completed_tasks:
+          type: integer
+        overdue_tasks:
+          type: integer
+        my_open_tasks:
+          type: integer
+        projects_by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        tasks_by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        project_progress:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        overdue:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        recent_activity:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+    TenantList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tenant'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+    UserList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+    ProjectList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+    TaskList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+    CommentList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+    NotificationList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+    AuditList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
