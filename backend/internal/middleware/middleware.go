@@ -176,6 +176,19 @@ func RequireRole(roles ...string) gin.HandlerFunc {
 	}
 }
 
+// RequireDirectory lets those through who pick people for projects: admins,
+// project managers and anyone given the permission to create or staff projects.
+func RequireDirectory() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		p, ok := Principal(c)
+		if !ok || (p.Role != auth.RoleOrgAdmin && p.Role != auth.RoleProjectManager && !p.Can(auth.ProjectCreate) && !p.Can(auth.MemberManage)) {
+			fail(c, apperr.Forbidden("Your role does not have access to this"))
+			return
+		}
+		c.Next()
+	}
+}
+
 // Principal returns the signed-in user of a request.
 func Principal(c *gin.Context) (auth.Principal, bool) {
 	v, _ := c.Get(principalKey)

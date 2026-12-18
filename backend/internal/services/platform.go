@@ -241,7 +241,7 @@ func (s *PlatformService) SupportView(ctx context.Context, p auth.Principal, id 
 	return out, record(ctx, s.store, p, event{"support.viewed", "tenant", &id, nil, "Opened support view of " + t.Name})
 }
 
-var settingDefaults = dto.Settings{PlatformName: "ProjectSphere", SupportEmail: "support@projectsphere.local", MaxUploadMB: 10, SessionHours: 8}
+var settingDefaults = dto.Settings{PlatformName: "ProjectSphere", SupportEmail: "support@projectsphere.test", MaxUploadMB: 10, SessionHours: 8}
 
 // Settings returns the platform settings, with defaults for unset ones.
 func (s *PlatformService) Settings(ctx context.Context) (dto.Settings, error) {

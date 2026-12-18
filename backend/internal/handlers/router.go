@@ -56,8 +56,7 @@ func (h *Handler) Router(cfg config.Config, log *slog.Logger, authn middleware.A
 	// Everything below belongs to one organization; super admins are refused.
 	tenant := signedIn.Group("", middleware.RequireRole(auth.RoleOrgAdmin, auth.RoleProjectManager, auth.RoleTeamMember))
 	orgAdmin := middleware.RequireRole(auth.RoleOrgAdmin)
-	// Project managers can read the directory, because they pick project members from it.
-	directory := middleware.RequireRole(auth.RoleOrgAdmin, auth.RoleProjectManager)
+	directory := middleware.RequireDirectory()
 
 	tenant.GET("/dashboard", wrap(h.dashboard))
 	tenant.GET("/organization", wrap(h.getOrganization))

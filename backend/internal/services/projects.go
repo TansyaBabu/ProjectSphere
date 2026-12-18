@@ -201,7 +201,12 @@ func (s *ProjectService) Update(ctx context.Context, p auth.Principal, id uuid.U
 	return s.Get(ctx, p, id)
 }
 
-func words(status string) string { return strings.ReplaceAll(status, "_", " ") }
+func words(status string) string {
+	if status == "todo" {
+		return "to do"
+	}
+	return strings.ReplaceAll(status, "_", " ")
+}
 
 func inMembers(pr *ent.Project, userID uuid.UUID) bool {
 	for _, m := range pr.Edges.Members {
