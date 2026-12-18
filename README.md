@@ -180,6 +180,7 @@ Super admins have no access to tenant records. An organization admin can authori
 | [Architecture diagram](docs/diagrams/architecture.png) | [source](docs/diagrams/architecture.mmd) |
 | [API description](backend/internal/docs/ui/openapi.yaml) | OpenAPI 3, also at `/swagger/` |
 | [Database migrations](backend/internal/database/migrations) | versioned SQL, up and down |
+| [Database dump](docs/database/projectsphere_demo.sql) | schema and demo data; load it into an empty database with `psql "$DATABASE_URL" -f docs/database/projectsphere_demo.sql` instead of running `seed` (uploaded demo files are not part of it) |
 | [Screenshots](docs/screenshots) | every module, desktop, tablet and phone |
 | [Test results](docs/TEST_RESULTS.md) | |
 | [CI pipeline](.github/workflows/ci.yml) | GitHub Actions |

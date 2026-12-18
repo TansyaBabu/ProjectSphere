@@ -62,47 +62,47 @@ The Docker images and the CI pipeline were not run for this record.
 
 ## Angular
 
-- frontend  src/app/shared/shared.spec.ts > DataTable with ListStore > goes from loading to rows, and pages through them
-- frontend  src/app/shared/shared.spec.ts > DataTable with ListStore > sorts on the server and reports the direction
-- frontend  src/app/shared/shared.spec.ts > DataTable with ListStore > tells an empty list from a filter without matches
-- frontend  src/app/shared/shared.spec.ts > DataTable with ListStore > ignores the late answer of an older request
-- frontend  src/app/shared/shared.spec.ts > DataTable with ListStore > shows an error and loads again on request
-- frontend  src/app/shared/shared.spec.ts > small components > names statuses in words
-- frontend  src/app/shared/shared.spec.ts > small components > works out how much of the planned time has passed
-- frontend  src/app/shared/shared.spec.ts > small components > marks a project as late only when work trails time
-- frontend  src/app/shared/shared.spec.ts > small components > offers the status menu only to those who may move the task
-- frontend  src/app/features/auth/login.spec.ts > Login > shows the platform name and offers no way to choose an organization
-- frontend  src/app/features/auth/login.spec.ts > Login > explains what is missing and sends nothing
-- frontend  src/app/features/auth/login.spec.ts > Login > refuses a malformed email
-- frontend  src/app/features/auth/login.spec.ts > Login > takes a super_admin to /admin/dashboard
-- frontend  src/app/features/auth/login.spec.ts > Login > takes a team_member to /app/dashboard
-- frontend  src/app/features/auth/login.spec.ts > Login > does not follow a return address outside the area of the user
-- frontend  src/app/features/auth/login.spec.ts > Login > shows the reason when the server refuses
-- frontend  src/app/features/projects/project-form.spec.ts > ProjectForm > offers only people who can manage, and the creator by default
-- frontend  src/app/features/projects/project-form.spec.ts > ProjectForm > stops an end date before the start date
-- frontend  src/app/features/projects/project-form.spec.ts > ProjectForm > creates a project and sends empty dates as null
-- frontend  src/app/features/projects/project-form.spec.ts > ProjectForm > puts a server message on its field when editing
-- frontend  src/app/core/auth/auth.spec.ts > session, interceptors and guards > adds the token to API calls and to nothing else
-- frontend  src/app/core/auth/auth.spec.ts > session, interceptors and guards > ends the session and goes to login when the server answers 401
-- frontend  src/app/core/auth/auth.spec.ts > session, interceptors and guards > signs out locally even if the server cannot be reached
-- frontend  src/app/core/auth/auth.spec.ts > session, interceptors and guards > keeps the areas of the roles apart
-- frontend  src/app/core/auth/auth.spec.ts > session, interceptors and guards > opens permission pages only with the permission
-- frontend  src/app/core/ui/validators.spec.ts > validators > treats spaces as empty
-- frontend  src/app/core/ui/validators.spec.ts > validators > password Demo@1234
-- frontend  src/app/core/ui/validators.spec.ts > validators > password short1A
-- frontend  src/app/core/ui/validators.spec.ts > validators > password alllower123
-- frontend  src/app/core/ui/validators.spec.ts > validators > password ALLUPPER123
-- frontend  src/app/core/ui/validators.spec.ts > validators > password NoDigitsHere
-- frontend  src/app/core/ui/validators.spec.ts > validators > phone +91 20 5550 1200
-- frontend  src/app/core/ui/validators.spec.ts > validators > phone
-- frontend  src/app/core/ui/validators.spec.ts > validators > phone call me
-- frontend  src/app/core/ui/validators.spec.ts > validators > project code METRO
-- frontend  src/app/core/ui/validators.spec.ts > validators > project code A1
-- frontend  src/app/core/ui/validators.spec.ts > validators > project code 1A
-- frontend  src/app/core/ui/validators.spec.ts > validators > project code A
-- frontend  src/app/core/ui/validators.spec.ts > validators > project code A-B
-- frontend  src/app/core/ui/validators.spec.ts > validators > wants the end date on or after the start date
-- frontend  src/app/core/ui/validators.spec.ts > validators > prefers the words of the server
+- shared/shared.spec.ts > DataTable with ListStore > goes from loading to rows, and pages through them
+- shared/shared.spec.ts > DataTable with ListStore > sorts on the server and reports the direction
+- shared/shared.spec.ts > DataTable with ListStore > tells an empty list from a filter without matches
+- shared/shared.spec.ts > DataTable with ListStore > ignores the late answer of an older request
+- shared/shared.spec.ts > DataTable with ListStore > shows an error and loads again on request
+- shared/shared.spec.ts > small components > names statuses in words
+- shared/shared.spec.ts > small components > works out how much of the planned time has passed
+- shared/shared.spec.ts > small components > marks a project as late only when work trails time
+- shared/shared.spec.ts > small components > offers the status menu only to those who may move the task
+- features/auth/login.spec.ts > Login > shows the platform name and offers no way to choose an organization
+- features/auth/login.spec.ts > Login > explains what is missing and sends nothing
+- features/auth/login.spec.ts > Login > refuses a malformed email
+- features/auth/login.spec.ts > Login > takes a super_admin to /admin/dashboard
+- features/auth/login.spec.ts > Login > takes a team_member to /app/dashboard
+- features/auth/login.spec.ts > Login > does not follow a return address outside the area of the user
+- features/auth/login.spec.ts > Login > shows the reason when the server refuses
+- features/projects/project-form.spec.ts > ProjectForm > offers only people who can manage, and the creator by default
+- features/projects/project-form.spec.ts > ProjectForm > stops an end date before the start date
+- features/projects/project-form.spec.ts > ProjectForm > creates a project and sends empty dates as null
+- features/projects/project-form.spec.ts > ProjectForm > puts a server message on its field when editing
+- core/auth/auth.spec.ts > session, interceptors and guards > adds the token to API calls and to nothing else
+- core/auth/auth.spec.ts > session, interceptors and guards > ends the session and goes to login when the server answers 401
+- core/auth/auth.spec.ts > session, interceptors and guards > signs out locally even if the server cannot be reached
+- core/auth/auth.spec.ts > session, interceptors and guards > keeps the areas of the roles apart
+- core/auth/auth.spec.ts > session, interceptors and guards > opens permission pages only with the permission
+- core/ui/validators.spec.ts > validators > treats spaces as empty
+- core/ui/validators.spec.ts > validators > password Demo@1234
+- core/ui/validators.spec.ts > validators > password short1A
+- core/ui/validators.spec.ts > validators > password alllower123
+- core/ui/validators.spec.ts > validators > password ALLUPPER123
+- core/ui/validators.spec.ts > validators > password NoDigitsHere
+- core/ui/validators.spec.ts > validators > phone +91 20 5550 1200
+- core/ui/validators.spec.ts > validators > phone
+- core/ui/validators.spec.ts > validators > phone call me
+- core/ui/validators.spec.ts > validators > project code METRO
+- core/ui/validators.spec.ts > validators > project code A1
+- core/ui/validators.spec.ts > validators > project code 1A
+- core/ui/validators.spec.ts > validators > project code A
+- core/ui/validators.spec.ts > validators > project code A-B
+- core/ui/validators.spec.ts > validators > wants the end date on or after the start date
+- core/ui/validators.spec.ts > validators > prefers the words of the server
 
 ## End to end
 
