@@ -1,0 +1,60 @@
+name: projectsphere
+
+x-backend: &backend
+  build: ./backend
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+  volumes:
+    - uploads:/data/uploads
+  environment: &backend-env
+    APP_ENV: ${APP_ENV:-development}
+    DATABASE_URL: postgres://${POSTGRES_USER:-projectsphere}:${POSTGRES_PASSWORD:?Copy .env.example to .env first}@db:5432/${POSTGRES_DB:-projectsphere}?sslmode=disable
+    JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env first}
+    SUPER_ADMIN_NAME: ${SUPER_ADMIN_NAME:-Platform Admin}
+    SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
+    SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
+    CORS_ORIGINS: ${CORS_ORIGINS:-}
+    TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-projectsphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+      POSTGRES_DB: ${POSTGRES_DB:-projectsphere}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Applies pending migrations when it starts.
+  backend:
+    <<: *backend
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+
+  # Demo organizations: docker compose run --rm seed
+  seed:
+    <<: *backend
+    profiles: [demo]
+    restart: "no"
+    command: ["seed"]
+
+volumes:
+  database:
+  uploads:
