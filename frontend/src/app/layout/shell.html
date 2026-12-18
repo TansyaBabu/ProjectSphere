@@ -1,0 +1,28 @@
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button type="button" class="menu" [attr.aria-expanded]="menuOpen()" aria-controls="navigation" (click)="menuOpen.set(!menuOpen())">Menu</button>
+  <a class="brand" [routerLink]="auth.home()">ProjectSphere</a>
+  <span class="workspace">{{ workspace() }}</span>
+  @if (base() === '/app') {
+    <a class="alerts" routerLink="/app/notifications" [attr.aria-label]="'Notifications, ' + notifications.unread() + ' unread'">
+      <span class="alerts-text">Notifications</span>
+      @if (notifications.unread(); as n) { <span class="count">{{ n > 99 ? '99+' : n }}</span> }
+    </a>
+  }
+</header>
+<div class="frame">
+  <nav id="navigation" [class.open]="menuOpen()" aria-label="Main">
+    <ul>
+      @for (item of nav(); track item.path) {
+        <li><a [routerLink]="item.path" routerLinkActive="current" ariaCurrentWhenActive="page">{{ item.label }}</a></li>
+      }
+    </ul>
+    <div class="account">
+      @if (auth.user(); as user) {
+        <a [routerLink]="base() + '/profile'"><strong>{{ user.name }}</strong><span>{{ roles[user.role] }}</span></a>
+      }
+      <button type="button" (click)="auth.logout()">Sign out</button>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1"><router-outlet /></main>
+</div>

@@ -1,0 +1,6 @@
+// Breakpoints are Sass values because media queries cannot read custom properties.
+$tablet: 960px;
+$mobile: 640px;
+
+@mixin tablet { @media (max-width: $tablet) { @content; } }
+@mixin mobile { @media (max-width: $mobile) { @content; } }

@@ -1,0 +1,26 @@
+// Design tokens. Every color and font in the app comes from here.
+:root {
+  --ink: #10243b;
+  --ink-soft: #52657a;
+  --navy: #0b2a4a;
+  --navy-line: #24456a;
+  --blue: #0b63ce;
+  --blue-dark: #084c9f;
+  --blue-wash: #e6f0fc;
+  --cyan: #19c0d4;
+  --paper: #ffffff;
+  --ground: #f1f5f9;
+  --line: #d3dde7;
+  --line-strong: #7f91a4;
+  --red: #b3261e;
+  --red-wash: #fcebe9;
+  --amber: #8a5200;
+  --amber-wash: #fdf1dc;
+  --green: #1a6b43;
+  --green-wash: #e3f4eb;
+  --violet: #5b3fa8;
+  --violet-wash: #efeafa;
+
+  --font: 'Public Sans Variable', system-ui, sans-serif;
+  --font-head: 'Familjen Grotesk Variable', 'Public Sans Variable', system-ui, sans-serif;
+}

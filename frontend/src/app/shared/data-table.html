@@ -1,0 +1,55 @@
+@let list = store();
+@if (list.error(); as message) {
+  <app-state kind="error" [text]="message" (retry)="list.refresh()" />
+} @else if (list.loading() && !list.items().length) {
+  <app-state kind="loading" />
+} @else if (!list.items().length) {
+  @if (list.filtered()) {
+    <app-state title="No matches" text="No entries fit these filters.">
+      <button type="button" class="btn" (click)="list.clearFilters()">Clear filters</button>
+    </app-state>
+  } @else {
+    <app-state [title]="emptyTitle()" [text]="emptyText()"><ng-content select="[empty-action]" /></app-state>
+  }
+} @else {
+  <table [attr.aria-busy]="list.loading()" [class.stale]="list.loading()">
+    <caption class="visually-hidden">{{ caption() }}</caption>
+    <thead>
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th scope="col" [class.end]="column.end" [attr.aria-sort]="ariaSort(column)">
+            @if (column.sort; as sort) {
+              <button type="button" (click)="list.toggleSort(sort)">
+                {{ column.label }}
+                <span class="arrow" aria-hidden="true">{{ ariaSort(column) === 'ascending' ? '▲' : ariaSort(column) === 'descending' ? '▼' : '' }}</span>
+              </button>
+            } @else {
+              {{ column.label }}
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of list.items(); track row.id) {
+        <tr>
+          @for (column of columns(); track column.key) {
+            <td [class.end]="column.end" [attr.data-label]="column.label">
+              <ng-container [ngTemplateOutlet]="templates().get(column.key) ?? null" [ngTemplateOutletContext]="{ $implicit: row }" />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+  <nav class="pager" [attr.aria-label]="'Pages of ' + caption()">
+    <span>{{ first() }} to {{ last() }} of {{ list.total() }}</span>
+    @if (list.pages() > 1) {
+      <span class="buttons">
+        <button type="button" class="btn btn--small" [disabled]="list.page() <= 1" (click)="list.goTo(list.page() - 1)">Previous</button>
+        <span>Page {{ list.page() }} of {{ list.pages() }}</span>
+        <button type="button" class="btn btn--small" [disabled]="list.page() >= list.pages()" (click)="list.goTo(list.page() + 1)">Next</button>
+      </span>
+    }
+  </nav>
+}
