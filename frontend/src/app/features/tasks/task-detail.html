@@ -1,0 +1,77 @@
+@if (task(); as t) {
+  <header class="page-head">
+    <div>
+      <a [routerLink]="['/app/projects', t.project?.id]">{{ t.project?.name }}</a>
+      <h1>{{ t.title }}</h1>
+    </div>
+    <div class="page-actions">
+      @if (t.can_delete) { <button type="button" class="btn" (click)="remove(t)">Delete task</button> }
+      @if (t.can_edit) { <button type="button" class="btn" (click)="editing.set(true)">Edit task</button> }
+    </div>
+  </header>
+
+  <div class="layout">
+    <div>
+      @if (t.description) { <section class="panel panel-body"><p class="prewrap">{{ t.description }}</p></section> }
+
+      <section class="panel">
+        <div class="panel-head"><h2>Comments</h2><span class="muted">{{ commentTotal() }}</span></div>
+        <ul class="comments">
+          @for (c of comments(); track c.id) {
+            <li>
+              <div class="by">
+                <strong>{{ c.author.name }}</strong> <span class="muted">{{ c.created_at | date: 'd MMM, HH:mm' }}</span>
+                @if (c.can_delete) { <button type="button" class="btn btn--quiet btn--small" [attr.aria-label]="'Delete comment of ' + c.author.name" (click)="removeComment(c)">Delete</button> }
+              </div>
+              <p class="prewrap">{{ c.body }}</p>
+            </li>
+          } @empty { <li class="muted">No comments yet.</li> }
+          @if (comments().length < commentTotal()) { <li><button type="button" class="btn btn--small" (click)="moreComments()">Show more comments</button></li> }
+        </ul>
+        @if (auth.can('comment.create')) {
+          <form class="panel-body form" [formGroup]="form" (ngSubmit)="post()">
+            <app-field label="Your comment" [control]="form.controls.body"><textarea class="control" formControlName="body"></textarea></app-field>
+            <div class="form-actions"><button type="submit" class="btn btn--primary" [disabled]="posting()">Add comment</button></div>
+          </form>
+        }
+      </section>
+    </div>
+
+    <div>
+      <section class="panel panel-body">
+        <dl>
+          <dt>Status</dt><dd><app-task-status [task]="t" (moved)="task.set($event)" /></dd>
+          <dt>Priority</dt><dd><app-badge [value]="t.priority" /></dd>
+          <dt>Assigned to</dt><dd>{{ t.assignee?.name ?? 'Nobody' }}</dd>
+          <dt>Due</dt><dd [class.late]="t.overdue">{{ t.due_date ? (t.due_date | date: 'd MMM y') : 'Not set' }}{{ t.overdue ? ', overdue' : '' }}</dd>
+          @if (t.completed_at) { <dt>Completed</dt><dd>{{ t.completed_at | date: 'd MMM y, HH:mm' }}</dd> }
+          <dt>Created</dt><dd>{{ t.created_at | date: 'd MMM y' }} by {{ t.creator?.name }}</dd>
+        </dl>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Files</h2>
+          @if (auth.can('attachment.upload')) {
+            <label class="btn btn--small" [class.busy]="uploading()">
+              {{ uploading() ? 'Uploading' : 'Upload file' }}
+              <input #file type="file" class="visually-hidden" [disabled]="uploading()" (change)="upload(file)" />
+            </label>
+          }
+        </div>
+        <ul class="files">
+          @for (a of files(); track a.id) {
+            <li>
+              <button type="button" class="name" (click)="download(a)" [attr.aria-label]="'Download ' + a.file_name">{{ a.file_name }}</button>
+              <span class="muted">{{ a.size_bytes | fileSize }}, {{ a.uploader.name }}, {{ a.created_at | date: 'd MMM' }}</span>
+              @if (a.can_delete) { <button type="button" class="btn btn--quiet btn--small" [attr.aria-label]="'Delete ' + a.file_name" (click)="removeFile(a)">Delete</button> }
+            </li>
+          } @empty { <li class="muted">No files yet.</li> }
+        </ul>
+      </section>
+    </div>
+  </div>
+  @if (editing() && t.project) { <app-task-form [projectId]="t.project.id" [task]="t" (saved)="saved($event)" (closed)="editing.set(false)" /> }
+} @else {
+  <app-state [kind]="error() ? 'error' : 'loading'" [text]="error() ?? ''" (retry)="load()" />
+}

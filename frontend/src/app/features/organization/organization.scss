@@ -1,0 +1,12 @@
+@use 'styles/media' as *;
+
+section { margin-bottom: 20px; }
+.form-actions { margin-top: 16px; }
+.form .form-actions { margin-top: 0; }
+
+table { width: 100%; margin-top: 16px; border-collapse: collapse; }
+thead th { padding: 8px; border-bottom: 1px solid var(--line-strong); color: var(--ink-soft); font-size: 13px; text-align: center; &:first-child { padding-left: 0; text-align: left; } }
+tbody th { padding: 10px 8px 10px 0; font-weight: 600; text-align: left; .muted { display: block; font-size: 13px; font-weight: 400; } }
+td { width: 130px; text-align: center; @include mobile { width: 84px; } }
+tbody tr { border-bottom: 1px solid var(--line); }
+input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--blue); cursor: pointer; }

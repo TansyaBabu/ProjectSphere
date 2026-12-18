@@ -1,0 +1,37 @@
+@use 'styles/media' as *;
+
+main { display: grid; grid-template-columns: minmax(400px, 5fr) 7fr; min-height: 100dvh; background: var(--paper); }
+
+.sign-in {
+  align-self: center;
+  justify-self: center;
+  width: min(380px, 100%);
+  padding: 40px 0;
+  h1 { margin: 40px 0 24px; font-size: 30px; }
+  .btn { min-height: 44px; }
+}
+.help { margin-top: 24px; color: var(--ink-soft); font-size: 14px; }
+
+aside {
+  display: grid;
+  align-content: space-between;
+  gap: 48px;
+  padding: 72px 0 72px 72px;
+  background: var(--navy);
+  color: #fff;
+  overflow: hidden;
+  p { max-width: 15ch; font: 500 clamp(32px, 3.6vw, 52px) / 1.1 var(--font-head); letter-spacing: -0.02em; max-width: 16ch; }
+}
+.tracks {
+  position: relative;
+  display: grid;
+  gap: 26px;
+  i { display: block; height: 18px; background: linear-gradient(90deg, var(--cyan) var(--done), var(--navy-line) 0); }
+  &::after { content: ''; position: absolute; top: -16px; bottom: -16px; left: 58%; width: 3px; background: #fff; }
+}
+
+@include tablet {
+  main { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .sign-in { padding: 56px 20px 40px; box-sizing: content-box; width: min(380px, calc(100% - 40px)); }
+  aside { display: none; }
+}

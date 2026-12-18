@@ -1,0 +1,18 @@
+@use 'styles/media' as *;
+
+.badges { display: flex; align-items: center; gap: 8px; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+  gap: 20px;
+  align-items: start;
+  @include tablet { grid-template-columns: minmax(0, 1fr); }
+}
+.description { margin-top: 20px; max-width: 70ch; }
+.team {
+  li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 20px; border-bottom: 1px solid var(--line); }
+  li > span { display: grid; }
+  .muted { font-size: 13px; }
+  .add { padding: 12px 20px; }
+}
+.tasks-title { margin: 28px 0 12px; }

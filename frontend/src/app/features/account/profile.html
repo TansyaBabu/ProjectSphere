@@ -1,0 +1,32 @@
+@let user = auth.user();
+<header class="page-head">
+  <div>
+    <h1>Your profile</h1>
+    @if (user) { <p>{{ user.email }}, {{ roles[user.role] }}@if (user.organization; as org) { at {{ org.name }} }</p> }
+  </div>
+</header>
+<div class="columns">
+  <section class="panel">
+    <div class="panel-head"><h2>Details</h2></div>
+    <form class="panel-body form" [formGroup]="form" (ngSubmit)="save()">
+      @if (error(); as m) { <p class="notice notice--error" role="alert">{{ m }}</p> }
+      <app-field label="Name" [control]="form.controls.name"><input class="control" formControlName="name" autocomplete="name" /></app-field>
+      <app-field label="Job title" [optional]="true" [control]="form.controls.job_title"><input class="control" formControlName="job_title" /></app-field>
+      <app-field label="Phone" [optional]="true" [control]="form.controls.phone"><input class="control" type="tel" formControlName="phone" autocomplete="tel" /></app-field>
+      <div class="form-actions"><button type="submit" class="btn btn--primary" [disabled]="busy()">Save profile</button></div>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Password</h2></div>
+    <form class="panel-body form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+      @if (passwordError(); as m) { <p class="notice notice--error" role="alert">{{ m }}</p> }
+      <app-field label="Current password" [control]="passwordForm.controls.current_password">
+        <input class="control" type="password" formControlName="current_password" autocomplete="current-password" />
+      </app-field>
+      <app-field label="New password" hint="At least 8 characters with upper case, lower case and a number" [control]="passwordForm.controls.new_password">
+        <input class="control" type="password" formControlName="new_password" autocomplete="new-password" />
+      </app-field>
+      <div class="form-actions"><button type="submit" class="btn btn--primary" [disabled]="busy()">Change password</button></div>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,27 @@
+<header class="page-head">
+  <div><h1>Projects</h1><p>{{ auth.hasRole('org_admin') ? 'Every project of your organization.' : 'Projects you manage or belong to.' }}</p></div>
+  @if (auth.can('project.create')) { <button type="button" class="btn btn--primary" (click)="creating.set(true)">Create project</button> }
+</header>
+<div class="filters">
+  <input class="control" type="search" placeholder="Search name, code or description" aria-label="Search projects" [value]="list.filters()['search'] ?? ''" (input)="list.filter('search', $any($event.target).value)" />
+  <select class="control" aria-label="Status" [value]="list.filters()['status'] ?? ''" (change)="list.filter('status', $any($event.target).value)">
+    <option value="">All statuses</option>@for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }
+  </select>
+  <select class="control" aria-label="Priority" [value]="list.filters()['priority'] ?? ''" (change)="list.filter('priority', $any($event.target).value)">
+    <option value="">All priorities</option>@for (p of priorities; track p) { <option [value]="p">{{ priorityLabels[p] }}</option> }
+  </select>
+</div>
+<section class="panel">
+  <app-table [store]="list" [columns]="columns" caption="Projects" emptyTitle="No projects yet"
+    [emptyText]="auth.can('project.create') ? 'Create the first project to start planning work.' : 'A project manager has to add you to a project first.'">
+    <ng-template appCell="name" [appCellOf]="list.items()" let-p>
+      <a class="strong-link" [routerLink]="['/app/projects', p.id]">{{ p.name }}</a><div class="muted">{{ p.code }}, {{ p.member_count }} {{ p.member_count === 1 ? 'member' : 'members' }}</div>
+    </ng-template>
+    <ng-template appCell="manager" [appCellOf]="list.items()" let-p>{{ p.manager?.name }}</ng-template>
+    <ng-template appCell="status" [appCellOf]="list.items()" let-p><app-badge [value]="p.status" /></ng-template>
+    <ng-template appCell="priority" [appCellOf]="list.items()" let-p><app-badge [value]="p.priority" /></ng-template>
+    <ng-template appCell="progress" [appCellOf]="list.items()" let-p>{{ p.done_count }} of {{ p.task_count }}</ng-template>
+    <ng-template appCell="end" [appCellOf]="list.items()" let-p>{{ p.end_date ? (p.end_date | date: 'd MMM y') : 'Not set' }}</ng-template>
+  </app-table>
+</section>
+@if (creating()) { <app-project-form (saved)="created($event)" (closed)="close()" /> }

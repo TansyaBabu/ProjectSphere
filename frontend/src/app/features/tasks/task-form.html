@@ -1,0 +1,25 @@
+<app-dialog [heading]="task() ? 'Edit task' : 'Create task'" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="save()">
+    @if (error(); as m) { <p class="notice notice--error" role="alert">{{ m }}</p> }
+    <app-field label="Title" [control]="form.controls.title"><input class="control" formControlName="title" /></app-field>
+    <app-field label="Description" [optional]="true" [control]="form.controls.description"><textarea class="control" formControlName="description"></textarea></app-field>
+    <div class="form-row">
+      <app-field label="Assigned to" hint="Members of this project" [control]="form.controls.assignee_id">
+        <select class="control" formControlName="assignee_id">
+          <option value="">Nobody</option>@for (u of people(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+        </select>
+      </app-field>
+      <app-field label="Due date" [optional]="true" [control]="form.controls.due_date"><input class="control" type="date" formControlName="due_date" /></app-field>
+      <app-field label="Priority" [control]="form.controls.priority">
+        <select class="control" formControlName="priority">@for (p of priorities; track p) { <option [value]="p">{{ priorityLabels[p] }}</option> }</select>
+      </app-field>
+      <app-field label="Status" [control]="form.controls.status">
+        <select class="control" formControlName="status">@for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }</select>
+      </app-field>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn" (click)="closed.emit()">Cancel</button>
+      <button type="submit" class="btn btn--primary" [disabled]="busy()">{{ task() ? 'Save task' : 'Create task' }}</button>
+    </div>
+  </form>
+</app-dialog>

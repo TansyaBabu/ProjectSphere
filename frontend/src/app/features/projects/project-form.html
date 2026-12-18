@@ -1,0 +1,31 @@
+<app-dialog [heading]="project() ? 'Edit project' : 'Create project'" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="save()">
+    @if (error(); as m) { <p class="notice notice--error" role="alert">{{ m }}</p> }
+    <app-field label="Name" [control]="form.controls.name"><input class="control" formControlName="name" /></app-field>
+    <div class="form-row">
+      <app-field label="Code" hint="Short and unique, for example METRO" [control]="form.controls.code">
+        <input class="control" formControlName="code" maxlength="12" autocapitalize="characters" />
+      </app-field>
+      <app-field label="Project manager" [control]="form.controls.manager_id">
+        <select class="control" formControlName="manager_id">
+          <option value="" disabled>Choose a person</option>
+          @for (m of managers(); track m.id) { <option [value]="m.id">{{ m.name }}</option> }
+        </select>
+      </app-field>
+      <app-field label="Status" [control]="form.controls.status">
+        <select class="control" formControlName="status">@for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }</select>
+      </app-field>
+      <app-field label="Priority" [control]="form.controls.priority">
+        <select class="control" formControlName="priority">@for (p of priorities; track p) { <option [value]="p">{{ priorityLabels[p] }}</option> }</select>
+      </app-field>
+      <app-field label="Start date" [optional]="true" [control]="form.controls.start_date"><input class="control" type="date" formControlName="start_date" /></app-field>
+      <app-field label="End date" [optional]="true" [control]="form.controls.end_date"><input class="control" type="date" formControlName="end_date" /></app-field>
+    </div>
+    @if (form.errors?.['dateOrder']; as m) { <p class="notice notice--error" role="alert">{{ m }}</p> }
+    <app-field label="Description" [optional]="true" [control]="form.controls.description"><textarea class="control" formControlName="description"></textarea></app-field>
+    <div class="form-actions">
+      <button type="button" class="btn" (click)="closed.emit()">Cancel</button>
+      <button type="submit" class="btn btn--primary" [disabled]="busy()">{{ project() ? 'Save project' : 'Create project' }}</button>
+    </div>
+  </form>
+</app-dialog>

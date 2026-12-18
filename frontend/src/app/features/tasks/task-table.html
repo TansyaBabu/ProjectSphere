@@ -1,0 +1,25 @@
+@let l = list();
+<div class="filters">
+  <input class="control" type="search" placeholder="Search tasks" aria-label="Search tasks" [value]="l.filters()['search'] ?? ''" (input)="l.filter('search', $any($event.target).value)" />
+  <select class="control" aria-label="Status" [value]="l.filters()['status'] ?? ''" (change)="l.filter('status', $any($event.target).value)">
+    <option value="">All statuses</option>@for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }
+  </select>
+  <select class="control" aria-label="Priority" [value]="l.filters()['priority'] ?? ''" (change)="l.filter('priority', $any($event.target).value)">
+    <option value="">All priorities</option>@for (p of priorities; track p) { <option [value]="p">{{ priorityLabels[p] }}</option> }
+  </select>
+  <label class="check"><input type="checkbox" [checked]="!!l.filters()['overdue']" (change)="l.filter('overdue', $any($event.target).checked || null)" /> Overdue only</label>
+</div>
+<section class="panel">
+  <app-table [store]="l" [columns]="columns()" caption="Tasks" emptyTitle="No tasks yet" [emptyText]="emptyText()">
+    <ng-template appCell="title" [appCellOf]="l.items()" let-t>
+      <a class="strong-link" [routerLink]="['/app/tasks', t.id]">{{ t.title }}</a>
+      @if (showProject()) { <div class="muted">{{ t.project?.name }}</div> }
+    </ng-template>
+    <ng-template appCell="assignee" [appCellOf]="l.items()" let-t><span [class.muted]="!t.assignee">{{ t.assignee?.name ?? 'Nobody' }}</span></ng-template>
+    <ng-template appCell="priority" [appCellOf]="l.items()" let-t><app-badge [value]="t.priority" /></ng-template>
+    <ng-template appCell="due" [appCellOf]="l.items()" let-t>
+      <span [class.late]="t.overdue" [class.muted]="!t.due_date">{{ t.due_date ? (t.due_date | date: 'd MMM y') : 'Not set' }}@if (t.overdue) {<br />Overdue}</span>
+    </ng-template>
+    <ng-template appCell="status" [appCellOf]="l.items()" let-t><app-task-status [task]="t" (moved)="moved()" /></ng-template>
+  </app-table>
+</section>

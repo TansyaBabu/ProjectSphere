@@ -1,0 +1,56 @@
+<header class="page-head">
+  <div><h1>Dashboard</h1><p>{{ today | date: 'EEEE, d MMMM y' }}</p></div>
+  @if (auth.can('project.create')) { <a class="btn btn--primary" routerLink="/app/projects" [queryParams]="{ new: 1 }">Create project</a> }
+</header>
+
+@if (data(); as d) {
+  <dl class="figures">
+    <div class="main" [class.alert]="d.overdue_tasks"><dt>{{ own() ? 'Your overdue tasks' : 'Overdue tasks' }}</dt><dd>{{ d.overdue_tasks }}</dd></div>
+    <div><dt>Projects</dt><dd>{{ d.projects }}</dd></div>
+    <div><dt>{{ own() ? 'Your tasks' : 'Tasks' }}</dt><dd>{{ d.tasks }}</dd></div>
+    <div><dt>Completed tasks</dt><dd>{{ d.completed_tasks }}</dd></div>
+    <div><dt>Your open tasks</dt><dd>{{ d.my_open_tasks }}</dd></div>
+  </dl>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Active projects</h2><span class="muted">The dark marker is today</span></div>
+    <div class="panel-body tracks">
+      @for (p of d.project_progress; track p.id) { <app-project-track [project]="p" /> }
+      @empty { <p class="muted">No active projects.</p> }
+    </div>
+    @if (projectCounts().length) {
+      <p class="foot muted">All projects:@for (s of projectCounts(); track s.label) { <span>{{ s.label }} <strong>{{ s.count }}</strong></span> }</p>
+    }
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>{{ own() ? 'Your tasks by status' : 'Tasks by status' }}</h2></div>
+    <div class="panel-body"><app-status-strip [counts]="d.tasks_by_status" /></div>
+  </section>
+
+  <div class="split">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Overdue tasks</h2>
+        @if (d.overdue_tasks > d.overdue.length) { <a [routerLink]="own() ? '/app/my-tasks' : '/app/tasks'" [queryParams]="{ overdue: true }">View all {{ d.overdue_tasks }}</a> }
+      </div>
+      <ul class="late-list">
+        @for (t of d.overdue; track t.id) {
+          <li>
+            <a class="strong-link" [routerLink]="['/app/tasks', t.id]">{{ t.title }}</a>
+            <span class="late">Due {{ t.due_date | date: 'd MMM' }}</span>
+            <span class="muted">{{ t.project?.name }}, {{ t.assignee?.name ?? 'nobody assigned' }}</span>
+          </li>
+        } @empty { <li class="muted">Nothing is overdue.</li> }
+      </ul>
+    </section>
+    @if (auth.can('audit.view')) {
+      <section class="panel">
+        <div class="panel-head"><h2>Recent activity</h2><a routerLink="/app/activity">View all</a></div>
+        <app-activity-list [entries]="d.recent_activity" />
+      </section>
+    }
+  </div>
+} @else {
+  <app-state [kind]="error() ? 'error' : 'loading'" [text]="error() ?? ''" (retry)="load()" />
+}

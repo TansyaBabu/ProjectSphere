@@ -1,0 +1,36 @@
+<header class="page-head">
+  <div><h1>Organizations</h1><p>Register organizations and control which ones can sign in.</p></div>
+  <button type="button" class="btn btn--primary" (click)="show()">Register organization</button>
+</header>
+<div class="filters">
+  <input class="control" type="search" placeholder="Search name or contact" aria-label="Search organizations"
+    [value]="list.filters()['search'] ?? ''" (input)="list.filter('search', $any($event.target).value)" />
+  <select class="control" aria-label="Status" [value]="list.filters()['status'] ?? ''" (change)="list.filter('status', $any($event.target).value)">
+    <option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option>
+  </select>
+</div>
+<section class="panel"><app-tenants-table [list]="list" /></section>
+
+@if (open()) {
+  <app-dialog heading="Register organization" (closed)="close()">
+    <form class="form" [formGroup]="admin" (ngSubmit)="save()">
+      @if (error(); as m) { <p class="notice notice--error" role="alert">{{ m }}</p> }
+      <app-tenant-fields [form]="details" />
+      <app-field label="Identifier" [optional]="true" hint="Unique short name. Made from the organization name when left empty" [control]="admin.controls.slug">
+        <input class="control" formControlName="slug" />
+      </app-field>
+      <h3>First admin</h3>
+      <div class="form-row">
+        <app-field label="Name" [control]="admin.controls.admin_name"><input class="control" formControlName="admin_name" /></app-field>
+        <app-field label="Email" [control]="admin.controls.admin_email"><input class="control" type="email" formControlName="admin_email" autocomplete="off" /></app-field>
+      </div>
+      <app-field label="First password" hint="Share it safely. The admin can change it on their profile page" [control]="admin.controls.admin_password">
+        <input class="control" type="password" formControlName="admin_password" autocomplete="new-password" />
+      </app-field>
+      <div class="form-actions">
+        <button type="button" class="btn" (click)="close()">Cancel</button>
+        <button type="submit" class="btn btn--primary" [disabled]="busy()">Register organization</button>
+      </div>
+    </form>
+  </app-dialog>
+}

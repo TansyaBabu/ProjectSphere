@@ -1,0 +1,32 @@
+<header class="page-head">
+  <div><h1>People</h1><p>{{ admin ? 'Add people, choose their role and control who can sign in.' : 'Everyone in your organization.' }}</p></div>
+  @if (admin) { <button type="button" class="btn btn--primary" (click)="dialog.set({ kind: 'person' })">Add person</button> }
+</header>
+<div class="filters">
+  <input class="control" type="search" placeholder="Search name, email or job title" aria-label="Search people" [value]="list.filters()['search'] ?? ''" (input)="list.filter('search', $any($event.target).value)" />
+  <select class="control" aria-label="Role" [value]="list.filters()['role'] ?? ''" (change)="list.filter('role', $any($event.target).value)">
+    <option value="">All roles</option>@for (r of roleKeys; track r) { <option [value]="r">{{ roles[r] }}</option> }
+  </select>
+  <select class="control" aria-label="Status" [value]="list.filters()['active'] ?? ''" (change)="list.filter('active', $any($event.target).value)">
+    <option value="">Active and inactive</option><option value="true">Active</option><option value="false">Inactive</option>
+  </select>
+</div>
+<section class="panel">
+  <app-table [store]="list" [columns]="columns" caption="People">
+    <ng-template appCell="name" [appCellOf]="list.items()" let-u><strong>{{ u.name }}</strong><div class="muted">{{ u.email }}@if (u.job_title) {<br />{{ u.job_title }}}</div></ng-template>
+    <ng-template appCell="role" [appCellOf]="list.items()" let-u>{{ roles[u.role] }}</ng-template>
+    <ng-template appCell="status" [appCellOf]="list.items()" let-u><app-badge [value]="u.active ? 'active' : 'inactive'" /></ng-template>
+    <ng-template appCell="login" [appCellOf]="list.items()" let-u>{{ u.last_login_at ? (u.last_login_at | date: 'd MMM, HH:mm') : 'Never' }}</ng-template>
+    <ng-template appCell="actions" [appCellOf]="list.items()" let-u>
+      <button type="button" class="btn btn--quiet btn--small" [attr.aria-label]="'Edit ' + u.name" (click)="dialog.set({ kind: 'person', user: u })">Edit</button>
+      @if (u.id !== auth.user()?.id) {
+        <button type="button" class="btn btn--quiet btn--small" [attr.aria-label]="'Set password of ' + u.name" (click)="dialog.set({ kind: 'password', user: u })">Set password</button>
+        <button type="button" class="btn btn--quiet btn--small" [attr.aria-label]="(u.active ? 'Deactivate ' : 'Activate ') + u.name" (click)="toggle(u)">{{ u.active ? 'Deactivate' : 'Activate' }}</button>
+      }
+    </ng-template>
+  </app-table>
+</section>
+@if (dialog(); as d) {
+  @if (d.kind === 'person') { <app-person-form [user]="d.user" (saved)="saved(d.user ? 'Changes saved' : 'Person added')" (closed)="dialog.set(null)" /> }
+  @else if (d.user) { <app-password-form [user]="d.user" (saved)="saved('Password set. ' + d.user.name + ' is signed out')" (closed)="dialog.set(null)" /> }
+}

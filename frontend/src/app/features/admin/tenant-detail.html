@@ -1,0 +1,53 @@
+@if (tenant(); as t) {
+  <header class="page-head">
+    <div>
+      <a routerLink="/admin/tenants">Organizations</a>
+      <h1>{{ t.name }}</h1>
+      <p><app-badge [value]="t.status" /> {{ t.user_count }} users, registered {{ t.created_at | date: 'd MMM y' }}, identifier {{ t.slug }}</p>
+    </div>
+    <button type="button" class="btn" [class.btn--danger]="t.status === 'active'" [class.btn--primary]="t.status === 'inactive'" (click)="toggle(t)">
+      {{ t.status === 'active' ? 'Deactivate organization' : 'Activate organization' }}
+    </button>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Contact details</h2></div>
+    <form class="panel-body" (submit)="$event.preventDefault(); save()">
+      @if (formError(); as m) { <p class="notice notice--error" role="alert">{{ m }}</p> }
+      <app-tenant-fields [form]="form" />
+      <div class="form-actions"><button type="submit" class="btn btn--primary" [disabled]="busy()">Save organization</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Support access</h2></div>
+    <div class="panel-body">
+      @if (support(); as v) {
+        <div class="support">
+          <p class="notice">Read-only view, authorized by {{ v.access.granted_by }} until {{ v.access.expires_at | date: 'd MMM, HH:mm' }}. Reason: {{ v.access.reason }}. This visit is recorded in the organization's history.</p>
+          <div><h3>Tasks by status</h3><app-status-strip [counts]="v.tasks_by_status" /></div>
+          <div>
+            <h3>Projects</h3>
+            <ul class="rows">
+              @for (p of v.projects; track p.id) { <li><span>{{ p.name }} <span class="muted">{{ p.code }}, {{ p.manager?.name }}</span></span><span>{{ p.progress }}% <app-badge [value]="p.status" /></span></li> }
+              @empty { <li class="muted">No projects</li> }
+            </ul>
+          </div>
+          <div>
+            <h3>Users</h3>
+            <ul class="rows">
+              @for (u of v.users; track u.id) { <li><span>{{ u.name }} <span class="muted">{{ u.email }}</span></span><span>{{ roles[u.role] }}</span></li> }
+            </ul>
+          </div>
+        </div>
+      } @else if (t.support_open) {
+        <p>This organization has authorized platform support. Opening the view is recorded in its history.</p>
+        <div class="form-actions"><button type="button" class="btn" (click)="openSupport()">Open support view</button></div>
+      } @else {
+        <p class="muted">You cannot see this organization's projects, tasks or files. Its admin can authorize support access for a limited time on their Organization page.</p>
+      }
+    </div>
+  </section>
+} @else {
+  <app-state [kind]="error() ? 'error' : 'loading'" [text]="error() ?? ''" (retry)="load()" />
+}

@@ -1,0 +1,32 @@
+@use 'styles/media' as *;
+
+section { margin-bottom: 20px; }
+
+// One ruled row instead of separate cards: the numbers belong together.
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 0 0 24px;
+  padding: 16px 0;
+  border-block: 1px solid var(--line-strong);
+  dt { color: var(--ink-soft); font-size: 14px; }
+  dd { margin: 0; font: 600 30px/1.1 var(--font-head); }
+  .main { padding-right: 40px; border-right: 1px solid var(--line); }
+  .alert dd { color: var(--red); }
+  @include mobile { gap: 12px 24px; .main { padding-right: 24px; } }
+}
+
+.tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 28px 48px; }
+.foot { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 20px; border-top: 1px solid var(--line); font-size: 14px; }
+
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; align-items: start; section { margin-bottom: 0; } }
+.late-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+  &:last-child { border-bottom: 0; }
+  .late, .muted { font-size: 13px; }
+}

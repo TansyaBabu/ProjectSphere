@@ -1,0 +1,49 @@
+@if (project(); as p) {
+  <header class="page-head">
+    <div>
+      <a routerLink="/app/projects">Projects</a>
+      <h1>{{ p.name }}</h1>
+      <p class="badges"><span>{{ p.code }}</span> <app-badge [value]="p.status" /> <app-badge [value]="p.priority" /></p>
+    </div>
+    <div class="page-actions">
+      @if (may('project.delete')) { <button type="button" class="btn" (click)="remove(p)">Delete project</button> }
+      @if (may('project.edit')) { <button type="button" class="btn" (click)="dialog.set('edit')">Edit project</button> }
+      @if (may('task.create')) { <button type="button" class="btn btn--primary" (click)="dialog.set('task')">Create task</button> }
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel panel-body">
+      <app-project-track [project]="p" [linked]="false" />
+      @if (p.description) { <p class="prewrap description">{{ p.description }}</p> }
+    </section>
+    <section class="panel team">
+      <div class="panel-head"><h2>Team</h2></div>
+      <ul>
+        @if (p.manager; as m) { <li><span><strong>{{ m.name }}</strong><span class="muted">Manages this project</span></span></li> }
+        @for (m of p.members ?? []; track m.id) {
+          <li>
+            <span><strong>{{ m.name }}</strong><span class="muted">{{ m.active ? roles[m.role] : 'Inactive' }}</span></span>
+            @if (may('project.members')) { <button type="button" class="btn btn--quiet btn--small" (click)="removeMember(m)" [attr.aria-label]="'Remove ' + m.name">Remove</button> }
+          </li>
+        }
+      </ul>
+      @if (may('project.members') && candidates().length) {
+        <div class="add">
+          <select #person class="control" aria-label="Person to add" (change)="add(person)">
+            <option value="">Add a person</option>
+            @for (u of candidates(); track u.id) { <option [value]="u.id">{{ u.name }}, {{ roles[u.role] }}</option> }
+          </select>
+        </div>
+      }
+    </section>
+  </div>
+
+  <h2 class="tasks-title">{{ auth.can('task.view_all') ? 'Tasks' : 'Your tasks in this project' }}</h2>
+  <app-task-table [list]="tasks" [showProject]="false" emptyText="Tasks of this project appear here." (changed)="changed()" />
+
+  @if (dialog() === 'edit') { <app-project-form [project]="p" (saved)="saved($event)" (closed)="dialog.set(null)" /> }
+  @if (dialog() === 'task') { <app-task-form [projectId]="p.id" (saved)="taskSaved()" (closed)="dialog.set(null)" /> }
+} @else {
+  <app-state [kind]="error() ? 'error' : 'loading'" [text]="error() ?? ''" (retry)="load()" />
+}

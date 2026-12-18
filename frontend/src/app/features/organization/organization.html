@@ -1,0 +1,54 @@
+<header class="page-head"><div><h1>Organization</h1><p>Company profile, what each role may do, and access for platform support.</p></div></header>
+@if (ready()) {
+  <section class="panel">
+    <div class="panel-head"><h2>Company profile</h2></div>
+    <form class="panel-body" (submit)="$event.preventDefault(); save()">
+      @if (formError(); as m) { <p class="notice notice--error" role="alert">{{ m }}</p> }
+      <app-tenant-fields [form]="form" />
+      <div class="form-actions"><button type="submit" class="btn btn--primary" [disabled]="busy()">Save organization</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Role permissions</h2></div>
+    <div class="panel-body">
+      <p class="muted">Organization admins can do everything. Project managers use these rights in projects they manage, team members in projects they belong to.</p>
+      <table>
+        <thead><tr><th scope="col">Permission</th>@for (c of columns; track c.role) { <th scope="col">{{ c.label }}</th> }</tr></thead>
+        <tbody>
+          @for (p of catalogue(); track p.key) {
+            <tr>
+              <th scope="row">{{ p.label }}<span class="muted">{{ p.description }}</span></th>
+              @for (c of columns; track c.role) {
+                <td><input type="checkbox" [attr.aria-label]="p.label + ', ' + c.label" [checked]="matrix()[c.role][p.key]" (change)="set(c.role, p.key, $any($event.target).checked)" /></td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="form-actions"><button type="button" class="btn btn--primary" [disabled]="busy()" (click)="savePermissions()">Save permissions</button></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Platform support access</h2></div>
+    <div class="panel-body form">
+      @if (support().active) {
+        <p class="notice notice--warn">Platform support can view your projects, task numbers and people until {{ support().expires_at | date: 'd MMM, HH:mm' }}. Reason: {{ support().reason }}</p>
+        <div class="form-actions"><button type="button" class="btn" (click)="revoke()">End support access</button></div>
+      } @else {
+        <p class="muted">Platform admins cannot see your records. If you need their help, authorize a read-only view for a limited time. Every visit appears in your activity history.</p>
+        <form class="form" [formGroup]="supportForm" (ngSubmit)="grant()">
+          @if (supportError(); as m) { <p class="notice notice--error" role="alert">{{ m }}</p> }
+          <div class="form-row">
+            <app-field label="Reason" [control]="supportForm.controls.reason"><input class="control" formControlName="reason" /></app-field>
+            <app-field label="Hours" hint="From 1 to 72" [control]="supportForm.controls.hours"><input class="control" type="number" formControlName="hours" /></app-field>
+          </div>
+          <div class="form-actions"><button type="submit" class="btn">Authorize support access</button></div>
+        </form>
+      }
+    </div>
+  </section>
+} @else {
+  <app-state [kind]="error() ? 'error' : 'loading'" [text]="error() ?? ''" (retry)="load()" />
+}
