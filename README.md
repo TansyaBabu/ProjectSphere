@@ -131,13 +131,14 @@ Without `TEST_DATABASE_URL` the integration tests are skipped. The database name
 
 ## Continuous integration
 
-Every push to GitHub runs [the pipeline](.github/workflows/ci.yml) in three jobs:
+Every push to GitHub runs [the pipeline](.github/workflows/ci.yml) in four jobs:
 
 | Job | What it checks |
 | --- | --- |
 | backend | Go formatting, generated Ent code is current, `go vet`, unit, integration and security tests against PostgreSQL |
 | frontend | Angular tests with coverage limits, production build |
 | e2e | Builds the Docker images, starts the app with Docker Compose, loads the demo data and runs the browser tests |
+| publish | On `main`, after every other job passes: pushes the backend and frontend images to GitHub Container Registry, tagged `latest` and with the commit id |
 
 Before pushing, run `gofmt -l .` in `backend`: it should print nothing.
 
