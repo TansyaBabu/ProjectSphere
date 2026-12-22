@@ -118,6 +118,15 @@ go run ./loadtest -users 100 -duration 30s
 
 In PowerShell, set the variable first with `$env:TEST_DATABASE_URL="postgres://..."` and then run `go test ./...`.
 
+Backend coverage of `internal/`, counting the integration tests too:
+
+```bash
+go test ./... -count=1 -coverpkg=./internal/... -coverprofile=coverage.out
+go tool cover -func=coverage.out | tail -1
+```
+
+In PowerShell, put quotes around the options with a dot, `"-coverpkg=./internal/..."`, `"-coverprofile=coverage.out"` and `"-func=coverage.out"`, and use `Select-Object -Last 1` instead of `tail -1`.
+
 Without `TEST_DATABASE_URL` the integration tests are skipped. The database name must end in `_test`, because its contents are erased. The latest results are in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
 
 ## Continuous integration
