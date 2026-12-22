@@ -3,3 +3,4 @@ uploads
 bin
 tests
 *.out
+loadtest

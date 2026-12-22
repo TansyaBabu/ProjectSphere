@@ -77,6 +77,10 @@ func Errors(log *slog.Logger) gin.HandlerFunc {
 		var tooBig *http.MaxBytesError
 		switch {
 		case errors.As(err, &app):
+		case errors.Is(err, context.Canceled) || errors.Is(c.Request.Context().Err(), context.Canceled):
+			// The client went away. The database driver may report that as a broken
+			// connection, so the request itself is asked too.
+			app = &apperr.Error{Status: 499, Code: "canceled", Message: "The request was canceled"}
 		case errors.As(err, &tooBig):
 			app = apperr.TooLarge("The request is too large")
 		case errors.As(err, &pg) && pg.Code == "23505": // unique_violation, from two requests racing
@@ -87,8 +91,6 @@ func Errors(log *slog.Logger) gin.HandlerFunc {
 		case errors.Is(err, tenancy.ErrForbidden):
 			log.Error("tenant scope violation blocked", "request_id", c.GetString(requestIDKey), "error", err)
 			app = apperr.Forbidden("You do not have access to this")
-		case errors.Is(err, context.Canceled):
-			app = &apperr.Error{Status: 499, Code: "canceled", Message: "The request was canceled"}
 		default:
 			log.Error("unhandled error", "request_id", c.GetString(requestIDKey), "error", err)
 			app = &apperr.Error{Status: http.StatusInternalServerError, Code: "internal", Message: "Something went wrong on the server"}
