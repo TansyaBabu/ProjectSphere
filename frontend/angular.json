@@ -2,7 +2,8 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": false
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -86,7 +87,28 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageInclude": [
+              "src/app/**/*.ts",
+              "src/app/**/*.html"
+            ],
+            "coverageExclude": [
+              "src/app/testing.ts",
+              "src/app/**/*.spec.ts"
+            ],
+            "coverageReporters": [
+              "text-summary",
+              "html",
+              "json-summary"
+            ],
+            "coverageThresholds": {
+              "statements": 85,
+              "branches": 85,
+              "functions": 65,
+              "lines": 85
+            }
+          }
         }
       }
     }
