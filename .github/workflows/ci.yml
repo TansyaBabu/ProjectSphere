@@ -90,3 +90,30 @@ jobs:
           name: playwright-report
           path: frontend/playwright-report
           if-no-files-found: ignore
+
+  # Continuous delivery: after every test passes on main, publish the Docker
+  # images to GitHub Container Registry, ready to deploy on any server.
+  publish:
+    needs: [e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        image: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.image }}
+          push: true
+          tags: |
+            ghcr.io/tansyababu/projectsphere-${{ matrix.image }}:latest
+            ghcr.io/tansyababu/projectsphere-${{ matrix.image }}:${{ github.sha }}
