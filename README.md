@@ -1,5 +1,7 @@
 # ProjectSphere
 
+[![CI](https://github.com/TansyaBabu/ProjectSphere/actions/workflows/ci.yml/badge.svg)](https://github.com/TansyaBabu/ProjectSphere/actions/workflows/ci.yml)
+
 A multi-tenant platform where organizations plan projects, assign tasks and follow delivery. Each organization works in its own isolated space; a platform admin registers organizations and controls which ones are active.
 
 **Stack:** Angular 21 with TypeScript and SCSS; Go 1.24 with Gin and Ent; PostgreSQL 16
@@ -15,6 +17,8 @@ cp .env.example .env                  # then change the secrets in .env
 docker compose up --build --detach
 docker compose run --rm seed          # optional: demo organizations
 ```
+
+On Windows, use `copy .env.example .env` in PowerShell. Docker Desktop must be running.
 
 | Address | What |
 | --- | --- |
@@ -67,6 +71,8 @@ npm ci
 npm start
 ```
 
+On Windows, use `copy` instead of `cp`. To create the database without `psql`, run the SQL above in pgAdmin's Query Tool, one statement at a time. The app then runs at http://localhost:4200, with the backend kept running in its own terminal.
+
 Other commands of the backend: `migrate` applies pending migrations, `migrate-down` reverts the latest one.
 
 ### Backend settings
@@ -99,13 +105,32 @@ TEST_DATABASE_URL="postgres://projectsphere:projectsphere@localhost:5432/project
 # Frontend
 cd frontend
 npm test
+npm run test:coverage                 # report in coverage/frontend/index.html
 
 # End to end, with the backend and its demo data running
 npx playwright install chromium
 npm run e2e
+
+# Load: 100 people for 30 seconds, with the backend and its demo data running
+cd backend
+go run ./loadtest -users 100 -duration 30s
 ```
 
+In PowerShell, set the variable first with `$env:TEST_DATABASE_URL="postgres://..."` and then run `go test ./...`.
+
 Without `TEST_DATABASE_URL` the integration tests are skipped. The database name must end in `_test`, because its contents are erased. The latest results are in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
+
+## Continuous integration
+
+Every push to GitHub runs [the pipeline](.github/workflows/ci.yml) in three jobs:
+
+| Job | What it checks |
+| --- | --- |
+| backend | Go formatting, generated Ent code is current, `go vet`, unit, integration and security tests against PostgreSQL |
+| frontend | Angular tests with coverage limits, production build |
+| e2e | Builds the Docker images, starts the app with Docker Compose, loads the demo data and runs the browser tests |
+
+Before pushing, run `gofmt -l .` in `backend`: it should print nothing.
 
 ## How it works
 
@@ -127,6 +152,7 @@ backend/
     storage/             uploaded files
     docs/ui/             OpenAPI description and Swagger UI
   tests/                 integration and security tests
+  loadtest/              simulates many people using the API
 frontend/src/app/
   core/                  models, API services, session, guards, interceptors, list state
   shared/                table, dialog, form field, badges, states, notifications

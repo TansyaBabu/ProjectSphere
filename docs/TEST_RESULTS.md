@@ -1,18 +1,90 @@
 # Test results
 
-Recorded on 18 December 2026 with Go 1.24.7, Node.js 22, PostgreSQL 16 and Chrome. The README explains how to repeat each run.
+Recorded on 18 December 2026 with Go 1.24.7, Node.js 22, PostgreSQL 16 and Chrome. Docker, the CI pipeline and the tests on Windows were checked on 22 December 2026. The README explains how to repeat each run.
 
 | Suite | Passed | Failed |
 | --- | --- | --- |
-| Backend: unit, integration, security | 43 | 0 |
-| Angular | 41 | 0 |
+| Backend: unit, integration, security | 44 | 0 |
+| Angular | 86 | 0 |
 | End to end, on the production build | 3 | 0 |
 
-Backend statement coverage of `internal/`: 77.9%. Generated Ent code is not counted.
+| Coverage | Statements | Branches | Functions | Lines |
+| --- | --- | --- | --- | --- |
+| Backend, `internal/` | 78.0% | | | |
+| Angular, every file in `src/app` | 90.1% | 90.6% | 73.6% | 93.6% |
+
+Generated Ent code is not counted. `npm run test:coverage` fails if Angular coverage drops below the limits in `angular.json`.
 
 As a check of the security tests, the tenant filter in `ent/schema/mixin.go` was switched off for one run. Seven tests failed, as they should.
 
-The Docker images and the CI pipeline were not run for this record.
+## Docker and CI
+
+| Check | Where | Result |
+| --- | --- | --- |
+| Docker Compose | Windows with Docker Desktop | Database, backend and frontend started healthy; sign-in worked; a file was uploaded and downloaded |
+| GitHub Actions | [Actions tab](https://github.com/TansyaBabu/ProjectSphere/actions) | backend, frontend and e2e jobs passed |
+| Angular tests with coverage | Windows laptop | 86 of 86 passed; statements 90.07%, branches 90.56%, functions 73.61%, lines 93.62% |
+
+## Load test
+
+The load test only reads data, and uses the small demo data set.
+
+### On the developer's Windows laptop
+
+The backend printed its log to the terminal, and Windows, the database and the load generator ran on the same laptop.
+
+| People at once | Requests | Failed | Median | 95 % | 99 % | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 | 2,947 | 0 | 4.9 ms | 18.1 ms | 111.4 ms | PASSED |
+| 500 | 9,765 | 1 (connection refused) | 28.1 ms | 1.50 s | 2.52 s | FAILED, 95 % above the 500 ms limit |
+
+On this laptop the API serves 100 people at once within the limit. At 500 it answers almost every request, but too slowly.
+
+### On a Linux test machine
+
+API, database and load generator shared one machine with two CPU cores. Each simulated person sends about one read request per second against the small demo data set, so the numbers show how the API handles many people, not how it handles large amounts of data.
+
+100 people:
+
+```text
+100 people for 30s, about one request each per 1s
+
+Request             Count     Median       95 %       99 %    Slowest
+Comments              282      3.1ms      5.9ms      7.2ms      7.5ms
+Dashboard             476        5ms        9ms     12.2ms     21.3ms
+Open a task           298      2.6ms      4.7ms      6.8ms      8.2ms
+Organization          159      1.7ms      3.3ms      6.4ms      6.9ms
+Project list          570      2.8ms      4.9ms      7.5ms     15.6ms
+Task list             580      2.7ms      4.8ms      6.7ms      9.1ms
+Task search           262      2.5ms      4.5ms      6.9ms      7.6ms
+Unread number         292      1.8ms      3.4ms      4.8ms      8.4ms
+ALL                  2919      2.8ms      6.3ms      8.9ms     21.3ms
+
+97 requests per second, 0 of 2919 failed
+
+PASSED
+```
+
+500 people:
+
+```text
+500 people for 30s, about one request each per 1s
+
+Request             Count     Median       95 %       99 %    Slowest
+Comments             1479      5.8ms    202.1ms    285.8ms    341.3ms
+Dashboard            2177     11.3ms    337.2ms    443.1ms    553.9ms
+Open a task          1388      4.8ms    156.2ms    234.7ms    348.5ms
+Organization          718        3ms     92.9ms    136.8ms    209.6ms
+Project list         2850      5.3ms      162ms    233.3ms    366.7ms
+Task list            2858      5.2ms    148.7ms    220.9ms      384ms
+Task search          1381      4.8ms    128.6ms    195.9ms    286.9ms
+Unread number        1393      2.7ms       91ms    137.2ms    207.3ms
+ALL                 14244      5.8ms    179.1ms    316.5ms    553.9ms
+
+475 requests per second, 0 of 14244 failed
+
+PASSED
+```
 
 ## Backend
 
@@ -26,6 +98,7 @@ The Docker images and the CI pipeline were not run for this record.
 - TestEnvironmentWinsOverFile
 - TestLimiter
 - TestCORS
+- TestDisconnectedClientIsNotAServerError
 - TestMayIn
 - TestSlugify
 - TestCleanFileName
@@ -62,6 +135,51 @@ The Docker images and the CI pipeline were not run for this record.
 
 ## Angular
 
+- features/workspace.spec.ts > Shell > shows each role its own menu
+- features/workspace.spec.ts > Shell > shows the unread number and signs out
+- features/workspace.spec.ts > Dashboard > shows projects, overdue work and history to a manager
+- features/workspace.spec.ts > Dashboard > speaks of own work to a member and leaves out the history
+- features/workspace.spec.ts > OrganizationPage > changes one permission of one role
+- features/workspace.spec.ts > OrganizationPage > authorizes support with a reason, and ends it
+- features/workspace.spec.ts > OrganizationPage > saves the profile and refreshes the name in the header
+- features/workspace.spec.ts > Activity > reads platform events for a super admin, and hides addresses from managers
+- features/workspace.spec.ts > Notifications > marks a notification as read and opens its task
+- features/workspace.spec.ts > Notifications > marks everything as read
+- features/workspace.spec.ts > Profile > saves details and changes the password
+- features/workspace.spec.ts > session restore > drops a token that no longer works
+- features/workspace.spec.ts > messages and questions > answers a question with yes or no
+- features/workspace.spec.ts > messages and questions > shows the same message once and can dismiss it
+- features/tasks/tasks.spec.ts > TaskDetail > shows the task, its comments and files, without buttons the user may not use
+- features/tasks/tasks.spec.ts > TaskDetail > adds a comment, and never an empty one
+- features/tasks/tasks.spec.ts > TaskDetail > deletes a comment or file only after a yes
+- features/tasks/tasks.spec.ts > TaskDetail > uploads a file and shows why the server refuses one
+- features/tasks/tasks.spec.ts > TaskDetail > hands a downloaded file to the browser under its own name
+- features/tasks/tasks.spec.ts > TaskDetail > lets a manager delete the task and returns to the project
+- features/tasks/tasks.spec.ts > TaskDetail > says that a task of another organization is not found
+- features/tasks/tasks.spec.ts > TaskForm > offers the manager and active members only
+- features/tasks/tasks.spec.ts > TaskForm > creates a task and sends empty fields as null
+- features/tasks/tasks.spec.ts > TaskForm > keeps the values of a task being edited
+- features/tasks/tasks.spec.ts > Tasks > asks only for own tasks on "My tasks", and refreshes after a move
+- features/tasks/tasks.spec.ts > Tasks > asks for every visible task on "All tasks" and applies filters
+- features/admin/admin.spec.ts > platform area > shows the number of tenants and the list with contacts
+- features/admin/admin.spec.ts > platform area > offers to load the dashboard again after an error
+- features/admin/admin.spec.ts > platform area > registers an organization with its first admin
+- features/admin/admin.spec.ts > platform area > asks before deactivating a tenant
+- features/admin/admin.spec.ts > platform area > saves the contact details of a tenant
+- features/admin/admin.spec.ts > platform area > has no support view without authorization, and a read-only one with it
+- features/admin/admin.spec.ts > platform area > checks the limits of the platform settings
+- features/projects/projects.spec.ts > ProjectDetail > gives the manager of the project all actions
+- features/projects/projects.spec.ts > ProjectDetail > gives a manager of another project no actions
+- features/projects/projects.spec.ts > ProjectDetail > adds a member, and explains why one cannot be removed
+- features/projects/projects.spec.ts > ProjectDetail > deletes the project only after a yes
+- features/projects/projects.spec.ts > Projects > offers "Create project" only with the permission
+- features/projects/projects.spec.ts > Projects > opens the new project after creating it
+- features/people/people.spec.ts > People > is read-only for project managers
+- features/people/people.spec.ts > People > does not let admins lock themselves out
+- features/people/people.spec.ts > People > adds a person, and shows a taken email on its field
+- features/people/people.spec.ts > People > edits a person without touching the password
+- features/people/people.spec.ts > People > asks before deactivating and passes on a refusal
+- features/people/people.spec.ts > People > sets a new password
 - shared/shared.spec.ts > DataTable with ListStore > goes from loading to rows, and pages through them
 - shared/shared.spec.ts > DataTable with ListStore > sorts on the server and reports the direction
 - shared/shared.spec.ts > DataTable with ListStore > tells an empty list from a filter without matches
