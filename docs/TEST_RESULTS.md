@@ -4,16 +4,16 @@ Recorded on 18 December 2026 with Go 1.24.7, Node.js 22, PostgreSQL 16 and Chrom
 
 | Suite | Passed | Failed |
 | --- | --- | --- |
-| Backend: unit, integration, security | 44 | 0 |
+| Backend: unit, integration, security | 51 | 0 |
 | Angular | 86 | 0 |
 | End to end, on the production build | 3 | 0 |
 
 | Coverage | Statements | Branches | Functions | Lines |
 | --- | --- | --- | --- | --- |
-| Backend, `internal/` | 78.0% | | | |
+| Backend, `internal/` | 85.8% | | | |
 | Angular, every file in `src/app` | 90.1% | 90.6% | 73.6% | 93.6% |
 
-Generated Ent code is not counted. `npm run test:coverage` fails if Angular coverage drops below the limits in `angular.json`.
+Generated Ent code is not counted. Go measures statements only, so the other backend columns are empty. `npm run test:coverage` fails if Angular coverage drops below the limits in `angular.json`.
 
 As a check of the security tests, the tenant filter in `ent/schema/mixin.go` was switched off for one run. Seven tests failed, as they should.
 
@@ -99,6 +99,8 @@ PASSED
 - TestLimiter
 - TestCORS
 - TestDisconnectedClientIsNotAServerError
+- TestPanicBecomesServerError
+- TestSecurityHeaders
 - TestMayIn
 - TestSlugify
 - TestCleanFileName
@@ -132,6 +134,11 @@ PASSED
 - TestRoleCannotBeRaised
 - TestSupportAccessMustBeAuthorized
 - TestDatabaseLayerFailsClosed
+- TestDemoDataLoadsOnce
+- TestPlatformPages
+- TestOwnProfileAndOrganization
+- TestMembersCommentsAndHistoryFilters
+- TestValidationMessages
 
 ## Angular
 
