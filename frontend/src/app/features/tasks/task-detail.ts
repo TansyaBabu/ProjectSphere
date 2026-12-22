@@ -11,6 +11,7 @@ import { Attachment, Task, TaskComment } from '../../core/models/models';
 import { ConfirmService } from '../../core/ui/confirm.service';
 import { ToastService } from '../../core/ui/toast.service';
 import { required } from '../../core/ui/validators';
+import { Avatar } from '../../shared/avatar';
 import { Badge } from '../../shared/badge';
 import { FileSizePipe } from '../../shared/file-size.pipe';
 import { FORM_KIT } from '../../shared/form-kit';
@@ -20,7 +21,7 @@ import { TaskForm } from './task-form';
 
 @Component({
   selector: 'app-task-detail',
-  imports: [...FORM_KIT, RouterLink, DatePipe, Badge, FileSizePipe, StateView, TaskStatusMenu, TaskForm],
+  imports: [...FORM_KIT, RouterLink, DatePipe, Avatar, Badge, FileSizePipe, StateView, TaskStatusMenu, TaskForm],
   templateUrl: './task-detail.html',
   styleUrl: './task-detail.scss',
 })

@@ -1,25 +1,33 @@
-// Design tokens. Every color and font in the app comes from here.
+// Design tokens. Every color, font, radius and shadow in the app comes from here.
 :root {
   --ink: #10243b;
-  --ink-soft: #52657a;
+  --ink-soft: #5a6b7f;
   --navy: #0b2a4a;
+  --navy-deep: #071d35;
   --navy-line: #24456a;
   --blue: #0b63ce;
   --blue-dark: #084c9f;
-  --blue-wash: #e6f0fc;
+  --blue-wash: #e8f1fd;
   --cyan: #19c0d4;
+  --cyan-wash: #e3f8fb;
   --paper: #ffffff;
-  --ground: #f1f5f9;
-  --line: #d3dde7;
-  --line-strong: #7f91a4;
+  --ground: #eef2f7;
+  --head: #f6f8fb;
+  --line: #dde5ee;
+  --line-strong: #9aa9b9;
   --red: #b3261e;
-  --red-wash: #fcebe9;
+  --red-wash: #fdecea;
   --amber: #8a5200;
-  --amber-wash: #fdf1dc;
+  --amber-wash: #fdf2de;
   --green: #1a6b43;
-  --green-wash: #e3f4eb;
+  --green-wash: #e2f4ea;
   --violet: #5b3fa8;
   --violet-wash: #efeafa;
+
+  --radius: 10px;
+  --radius-small: 7px;
+  --shadow: 0 1px 2px rgb(16 36 59 / 6%), 0 4px 14px rgb(16 36 59 / 5%);
+  --shadow-raised: 0 8px 28px rgb(16 36 59 / 14%);
 
   --font: 'Public Sans Variable', system-ui, sans-serif;
   --font-head: 'Familjen Grotesk Variable', 'Public Sans Variable', system-ui, sans-serif;

@@ -2,31 +2,45 @@
 
 section { margin-bottom: 20px; }
 
-// One ruled row instead of separate cards: the numbers belong together.
+// The numbers belong together, so they share one band instead of separate cards.
 .figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   margin: 0 0 24px;
-  padding: 16px 0;
-  border-block: 1px solid var(--line-strong);
-  dt { color: var(--ink-soft); font-size: 14px; }
-  dd { margin: 0; font: 600 30px/1.1 var(--font-head); }
-  .main { padding-right: 40px; border-right: 1px solid var(--line); }
-  .alert dd { color: var(--red); }
-  @include mobile { gap: 12px 24px; .main { padding-right: 24px; } }
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  > div {
+    position: relative;
+    padding: 18px 20px 20px;
+    border-right: 1px solid var(--line);
+    &::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--blue); opacity: 0.85; }
+    &:nth-child(2)::before { background: var(--cyan); }
+    &:nth-child(3)::before { background: #7a4fd0; }
+    &:nth-child(4)::before { background: #2f9363; }
+    &:nth-child(5)::before { background: #e08a1e; }
+    &:nth-child(6)::before { background: #0e8a7e; }
+  }
+  dt { color: var(--ink-soft); font-size: 13.5px; font-weight: 500; }
+  dd { margin: 6px 0 0; font: 650 34px/1 var(--font-head); letter-spacing: -0.02em; }
+  .main { background: linear-gradient(180deg, var(--blue-wash), var(--paper) 70%); }
+  .alert { background: linear-gradient(180deg, var(--red-wash), var(--paper) 70%); &::before { background: var(--red); } dd { color: var(--red); } }
+  @include mobile { grid-template-columns: repeat(2, minmax(0, 1fr)); .main { grid-column: 1 / -1; } }
 }
 
 .tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 28px 48px; }
-.foot { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 20px; border-top: 1px solid var(--line); font-size: 14px; }
+.foot { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--head); border-radius: 0 0 var(--radius) var(--radius); font-size: 14px; }
 
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; align-items: start; section { margin-bottom: 0; } }
 .late-list li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 12px;
-  padding: 10px 20px;
+  gap: 2px 12px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--line);
   &:last-child { border-bottom: 0; }
-  .late, .muted { font-size: 13px; }
+  .late { padding: 1px 8px; border-radius: 999px; background: var(--red-wash); font-size: 12.5px; }
+  .muted { font-size: 13px; }
 }

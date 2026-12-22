@@ -20,10 +20,10 @@
     <section class="panel team">
       <div class="panel-head"><h2>Team</h2></div>
       <ul>
-        @if (p.manager; as m) { <li><span><strong>{{ m.name }}</strong><span class="muted">Manages this project</span></span></li> }
+        @if (p.manager; as m) { <li><app-avatar [name]="m.name" /><span><strong>{{ m.name }}</strong><span class="muted">Manages this project</span></span></li> }
         @for (m of p.members ?? []; track m.id) {
           <li>
-            <span><strong>{{ m.name }}</strong><span class="muted">{{ m.active ? roles[m.role] : 'Inactive' }}</span></span>
+            <app-avatar [name]="m.name" [dim]="!m.active" /><span><strong>{{ m.name }}</strong><span class="muted">{{ m.active ? roles[m.role] : 'Inactive' }}</span></span>
             @if (may('project.members')) { <button type="button" class="btn btn--quiet btn--small" (click)="removeMember(m)" [attr.aria-label]="'Remove ' + m.name">Remove</button> }
           </li>
         }

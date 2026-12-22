@@ -1,28 +1,39 @@
 <a class="skip" href="#content">Skip to content</a>
-<header class="top">
-  <button type="button" class="menu" [attr.aria-expanded]="menuOpen()" aria-controls="navigation" (click)="menuOpen.set(!menuOpen())">Menu</button>
-  <a class="brand" [routerLink]="auth.home()">ProjectSphere</a>
-  <span class="workspace">{{ workspace() }}</span>
-  @if (base() === '/app') {
-    <a class="alerts" routerLink="/app/notifications" [attr.aria-label]="'Notifications, ' + notifications.unread() + ' unread'">
-      <span class="alerts-text">Notifications</span>
-      @if (notifications.unread(); as n) { <span class="count">{{ n > 99 ? '99+' : n }}</span> }
-    </a>
-  }
-</header>
 <div class="frame">
   <nav id="navigation" [class.open]="menuOpen()" aria-label="Main">
+    <a class="brand" [routerLink]="auth.home()">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#19c0d4" fill-opacity=".14"/><path d="M7 11h18M7 16h18M7 21h18" stroke="#3b5a7c" stroke-width="3" stroke-linecap="round"/><path d="M7 11h12M7 16h7M7 21h15" stroke="#19c0d4" stroke-width="3" stroke-linecap="round"/></svg>
+      ProjectSphere
+    </a>
     <ul>
       @for (item of nav(); track item.path) {
-        <li><a [routerLink]="item.path" routerLinkActive="current" ariaCurrentWhenActive="page">{{ item.label }}</a></li>
+        <li><a [routerLink]="item.path" routerLinkActive="current" ariaCurrentWhenActive="page"><app-icon [name]="item.icon" />{{ item.label }}</a></li>
       }
     </ul>
     <div class="account">
       @if (auth.user(); as user) {
-        <a [routerLink]="base() + '/profile'"><strong>{{ user.name }}</strong><span>{{ roles[user.role] }}</span></a>
+        <a [routerLink]="base() + '/profile'">
+          <app-avatar [name]="user.name" [size]="36" />
+          <span class="who"><strong>{{ user.name }}</strong><span>{{ roles[user.role] }}</span></span>
+        </a>
       }
-      <button type="button" (click)="auth.logout()">Sign out</button>
+      <button type="button" (click)="auth.logout()"><app-icon name="logout" [size]="18" />Sign out</button>
     </div>
   </nav>
-  <main id="content" tabindex="-1"><router-outlet /></main>
+  <div class="body">
+    <header class="top">
+      <button type="button" class="menu" [attr.aria-expanded]="menuOpen()" aria-controls="navigation" (click)="menuOpen.set(!menuOpen())"><app-icon name="menu" />Menu</button>
+      <span class="workspace">{{ workspace() }}</span>
+      @if (base() === '/app') {
+        <a class="alerts" routerLink="/app/notifications" [attr.aria-label]="'Notifications, ' + notifications.unread() + ' unread'">
+          <app-icon name="bell" [size]="22" />
+          <span class="alerts-text">Notifications</span>
+          @if (notifications.unread(); as n) { <span class="count">{{ n > 99 ? '99+' : n }}</span> }
+        </a>
+      }
+      @if (auth.user(); as user) { <app-avatar class="me" [name]="user.name" [size]="34" /> }
+    </header>
+    <main id="content" tabindex="-1"><router-outlet /></main>
+  </div>
 </div>
+@if (menuOpen()) { <div class="scrim" (click)="menuOpen.set(false)" aria-hidden="true"></div> }

@@ -8,14 +8,16 @@ import { PRIORITIES, PRIORITY_LABELS, PROJECT_STATUSES, PROJECT_STATUS_LABELS } 
 import { Project } from '../../core/models/models';
 import { ListStore } from '../../core/ui/list-store';
 import { ToastService } from '../../core/ui/toast.service';
+import { Avatar } from '../../shared/avatar';
 import { Badge } from '../../shared/badge';
 import { Cell, Column, DataTable } from '../../shared/data-table';
 import { ProjectForm } from './project-form';
 
 @Component({
   selector: 'app-projects',
-  imports: [RouterLink, DatePipe, DataTable, Cell, Badge, ProjectForm],
+  imports: [RouterLink, DatePipe, Avatar, DataTable, Cell, Badge, ProjectForm],
   templateUrl: './projects.html',
+  styles: `.who { display: inline-flex; align-items: center; gap: 8px; }`,
 })
 export class Projects implements OnInit {
   private readonly api = inject(ProjectsApi);

@@ -17,7 +17,7 @@
     <ng-template appCell="name" [appCellOf]="list.items()" let-p>
       <a class="strong-link" [routerLink]="['/app/projects', p.id]">{{ p.name }}</a><div class="muted">{{ p.code }}, {{ p.member_count }} {{ p.member_count === 1 ? 'member' : 'members' }}</div>
     </ng-template>
-    <ng-template appCell="manager" [appCellOf]="list.items()" let-p>{{ p.manager?.name }}</ng-template>
+    <ng-template appCell="manager" [appCellOf]="list.items()" let-p><span class="who">@if (p.manager; as m) { <app-avatar [name]="m.name" [size]="26" /> }{{ p.manager?.name }}</span></ng-template>
     <ng-template appCell="status" [appCellOf]="list.items()" let-p><app-badge [value]="p.status" /></ng-template>
     <ng-template appCell="priority" [appCellOf]="list.items()" let-p><app-badge [value]="p.priority" /></ng-template>
     <ng-template appCell="progress" [appCellOf]="list.items()" let-p>{{ p.done_count }} of {{ p.task_count }}</ng-template>

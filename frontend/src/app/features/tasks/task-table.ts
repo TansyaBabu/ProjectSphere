@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { PRIORITIES, PRIORITY_LABELS, TASK_STATUSES, TASK_STATUS_LABELS } from '../../core/models/labels';
 import { Task } from '../../core/models/models';
 import { ListStore } from '../../core/ui/list-store';
+import { Avatar } from '../../shared/avatar';
 import { Badge } from '../../shared/badge';
 import { Cell, Column, DataTable } from '../../shared/data-table';
 import { TaskStatusMenu } from '../../shared/task-status';
@@ -12,9 +13,9 @@ import { TaskStatusMenu } from '../../shared/task-status';
 /** Task list with its filters, used on the task pages and inside a project. */
 @Component({
   selector: 'app-task-table',
-  imports: [RouterLink, DatePipe, DataTable, Cell, Badge, TaskStatusMenu],
+  imports: [RouterLink, DatePipe, Avatar, DataTable, Cell, Badge, TaskStatusMenu],
   templateUrl: './task-table.html',
-  styles: `.check { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; } input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--blue); }`,
+  styles: `.who { display: inline-flex; align-items: center; gap: 8px; } .check { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; } input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--blue); }`,
 })
 export class TaskTable {
   readonly list = input.required<ListStore<Task>>();

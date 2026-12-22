@@ -19,11 +19,12 @@
         <ul class="comments">
           @for (c of comments(); track c.id) {
             <li>
+              <app-avatar [name]="c.author.name" [size]="34" />
               <div class="by">
                 <strong>{{ c.author.name }}</strong> <span class="muted">{{ c.created_at | date: 'd MMM, HH:mm' }}</span>
                 @if (c.can_delete) { <button type="button" class="btn btn--quiet btn--small" [attr.aria-label]="'Delete comment of ' + c.author.name" (click)="removeComment(c)">Delete</button> }
               </div>
-              <p class="prewrap">{{ c.body }}</p>
+              <p class="prewrap bubble">{{ c.body }}</p>
             </li>
           } @empty { <li class="muted">No comments yet.</li> }
           @if (comments().length < commentTotal()) { <li><button type="button" class="btn btn--small" (click)="moreComments()">Show more comments</button></li> }
@@ -42,7 +43,7 @@
         <dl>
           <dt>Status</dt><dd><app-task-status [task]="t" (moved)="task.set($event)" /></dd>
           <dt>Priority</dt><dd><app-badge [value]="t.priority" /></dd>
-          <dt>Assigned to</dt><dd>{{ t.assignee?.name ?? 'Nobody' }}</dd>
+          <dt>Assigned to</dt><dd class="who">@if (t.assignee; as a) { <app-avatar [name]="a.name" [size]="26" /> }{{ t.assignee?.name ?? 'Nobody' }}</dd>
           <dt>Due</dt><dd [class.late]="t.overdue">{{ t.due_date ? (t.due_date | date: 'd MMM y') : 'Not set' }}{{ t.overdue ? ', overdue' : '' }}</dd>
           @if (t.completed_at) { <dt>Completed</dt><dd>{{ t.completed_at | date: 'd MMM y, HH:mm' }}</dd> }
           <dt>Created</dt><dd>{{ t.created_at | date: 'd MMM y' }} by {{ t.creator?.name }}</dd>

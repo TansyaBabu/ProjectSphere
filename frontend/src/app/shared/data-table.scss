@@ -6,8 +6,9 @@ table { width: 100%; border-collapse: collapse; }
 .stale { opacity: 0.6; }
 
 th {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line-strong);
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--head);
   color: var(--ink-soft);
   font-size: 13px;
   font-weight: 600;
@@ -27,7 +28,10 @@ th {
 }
 .arrow { font-size: 10px; }
 
-td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+td { padding: 13px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+tbody tr { transition: background-color 0.12s; &:hover { background: #f8fafd; } }
+thead th:first-child { border-top-left-radius: var(--radius); }
+thead th:last-child { border-top-right-radius: var(--radius); }
 th:first-child, td:first-child { padding-left: 20px; }
 th:last-child, td:last-child { padding-right: 20px; }
 .end { text-align: right; }
@@ -42,12 +46,13 @@ th:last-child, td:last-child { padding-right: 20px; }
   color: var(--ink-soft);
   font-size: 14px;
 }
+tbody tr:last-child td { border-bottom-color: var(--line); }
 .buttons { display: inline-flex; align-items: center; gap: 10px; }
 
 @include tablet {
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table, tbody { display: block; }
-  tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  tr { display: grid; &:hover { background: none; } grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
   td, td.end, td:first-child, td:last-child { display: block; padding: 0; border: 0; text-align: left; }
   td:first-child { grid-column: 1 / -1; }
   td:not(:first-child)::before { content: attr(data-label); display: block; color: var(--ink-soft); font-size: 13px; }

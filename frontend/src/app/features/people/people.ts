@@ -9,14 +9,16 @@ import { User } from '../../core/models/models';
 import { ConfirmService } from '../../core/ui/confirm.service';
 import { ListStore } from '../../core/ui/list-store';
 import { ToastService } from '../../core/ui/toast.service';
+import { Avatar } from '../../shared/avatar';
 import { Badge } from '../../shared/badge';
 import { Cell, Column, DataTable } from '../../shared/data-table';
 import { PasswordForm, PersonForm } from './person-form';
 
 @Component({
   selector: 'app-people',
-  imports: [DatePipe, DataTable, Cell, Badge, PersonForm, PasswordForm],
+  imports: [DatePipe, Avatar, DataTable, Cell, Badge, PersonForm, PasswordForm],
   templateUrl: './people.html',
+  styles: `.person { display: flex; align-items: center; gap: 12px; } .person .muted { font-size: 13.5px; }`,
 })
 export class People {
   private readonly api = inject(UsersApi);

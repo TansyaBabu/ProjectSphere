@@ -15,7 +15,7 @@
       <a class="strong-link" [routerLink]="['/app/tasks', t.id]">{{ t.title }}</a>
       @if (showProject()) { <div class="muted">{{ t.project?.name }}</div> }
     </ng-template>
-    <ng-template appCell="assignee" [appCellOf]="l.items()" let-t><span [class.muted]="!t.assignee">{{ t.assignee?.name ?? 'Nobody' }}</span></ng-template>
+    <ng-template appCell="assignee" [appCellOf]="l.items()" let-t><span class="who">@if (t.assignee; as a) { <app-avatar [name]="a.name" [size]="26" /> }<span [class.muted]="!t.assignee">{{ t.assignee?.name ?? 'Nobody' }}</span></span></ng-template>
     <ng-template appCell="priority" [appCellOf]="l.items()" let-t><app-badge [value]="t.priority" /></ng-template>
     <ng-template appCell="due" [appCellOf]="l.items()" let-t>
       <span [class.late]="t.overdue" [class.muted]="!t.due_date">{{ t.due_date ? (t.due_date | date: 'd MMM y') : 'Not set' }}@if (t.overdue) {<br />Overdue}</span>

@@ -20,7 +20,9 @@ import { AuditEntry } from '../core/models/models';
     </ul>
   `,
   styles: `
-    li { display: grid; padding: 10px 20px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    li { position: relative; display: grid; padding: 11px 20px 11px 40px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    li:not(.muted)::before { content: ''; position: absolute; left: 20px; top: 18px; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-wash); }
+    li.muted { padding-left: 20px; }
     li:last-child { border-bottom: 0; }
     li .muted { font-size: 13px; }
   `,

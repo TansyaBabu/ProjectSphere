@@ -47,7 +47,7 @@ import { StateView } from '../../shared/state-view';
   styles: `
     li button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; width: 100%; padding: 14px 20px; border: 0; border-bottom: 1px solid var(--line); border-left: 4px solid transparent; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     li button:hover { background: var(--ground); }
-    .unread { border-left-color: var(--cyan) !important; font-weight: 600 !important; }
+    .unread { border-left-color: var(--cyan) !important; background: linear-gradient(90deg, var(--cyan-wash), transparent 40%); font-weight: 600 !important; }
     .muted { font-size: 13px; font-weight: 400; }
     .pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 20px; }
   `,

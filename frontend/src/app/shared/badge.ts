@@ -19,7 +19,8 @@ const TONES: Record<string, string> = {
   template: `{{ label() }}`,
   host: { '[attr.data-tone]': 'tone()' },
   styles: `
-    :host { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #e8edf2; color: #3c4e61; font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+    :host { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; background: #eaeef3; color: #3c4e61; font-size: 12.5px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+    :host::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.85; }
     :host([data-tone='green']) { background: var(--green-wash); color: var(--green); }
     :host([data-tone='blue']) { background: var(--blue-wash); color: var(--blue-dark); }
     :host([data-tone='violet']) { background: var(--violet-wash); color: var(--violet); }

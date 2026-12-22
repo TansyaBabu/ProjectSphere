@@ -13,8 +13,11 @@ dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 20px; 
 dt { color: var(--ink-soft); }
 dd { margin: 0; }
 
-.comments li { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.comments li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); > :not(app-avatar) { grid-column: 2; } > .muted:only-child, > .btn:only-child { grid-column: 1 / -1; } }
+.bubble { padding: 10px 14px; border-radius: 4px 12px 12px 12px; background: var(--head); border: 1px solid var(--line); }
+.who { display: flex; align-items: center; gap: 8px; }
 .by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; .btn { margin-left: auto; } }
+.comments app-avatar { grid-row: span 2; }
 
 .files li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--line); &:last-child { border-bottom: 0; } }
 .files .muted { grid-column: 1; font-size: 13px; }

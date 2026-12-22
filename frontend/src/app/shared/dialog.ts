@@ -15,10 +15,10 @@ let nextId = 1;
     </dialog>
   `,
   styles: `
-    dialog { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 6px; color: inherit; box-shadow: 0 24px 60px rgb(11 42 74 / 0.35); }
-    dialog::backdrop { background: rgb(11 42 74 / 0.55); }
-    header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--paper); }
-    .body { padding: 20px; }
+    dialog { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 14px; color: inherit; box-shadow: 0 24px 60px rgb(11 42 74 / 0.35); }
+    dialog::backdrop { background: rgb(7 29 53 / 0.5); backdrop-filter: blur(2px); }
+    header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); background: var(--paper); }
+    .body { padding: 24px; }
   `,
 })
 export class Dialog {

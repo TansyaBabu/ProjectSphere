@@ -47,10 +47,10 @@ export function elapsed(start: string | null, end: string | null, now = new Date
     .top, .bottom { display: flex; justify-content: space-between; gap: 12px; }
     .count, .bottom { color: var(--ink-soft); font-size: 13px; }
     .count { white-space: nowrap; }
-    .track { position: relative; height: 14px; margin: 8px 0 6px; background: #dfe7ef; }
-    .done { position: absolute; inset: 0 auto 0 0; background: var(--blue); }
-    .done.behind { background: var(--red); }
-    .today { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; background: var(--ink); }
+    .track { position: relative; height: 10px; margin: 10px 0 8px; border-radius: 999px; background: #e3eaf2; }
+    .done { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--blue), #3b8ff0); }
+    .done.behind { background: linear-gradient(90deg, var(--red), #e0564d); }
+    .today { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
   `,
 })
 export class ProjectTrack {

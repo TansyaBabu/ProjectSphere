@@ -9,6 +9,7 @@ import { Permission, Project, Task, User, UserRef } from '../../core/models/mode
 import { ConfirmService } from '../../core/ui/confirm.service';
 import { ListStore } from '../../core/ui/list-store';
 import { ToastService } from '../../core/ui/toast.service';
+import { Avatar } from '../../shared/avatar';
 import { Badge } from '../../shared/badge';
 import { ProjectTrack } from '../../shared/project-track';
 import { StateView } from '../../shared/state-view';
@@ -18,7 +19,7 @@ import { ProjectForm } from './project-form';
 
 @Component({
   selector: 'app-project-detail',
-  imports: [RouterLink, Badge, ProjectTrack, StateView, TaskForm, TaskTable, ProjectForm],
+  imports: [RouterLink, Avatar, Badge, ProjectTrack, StateView, TaskForm, TaskTable, ProjectForm],
   templateUrl: './project-detail.html',
   styleUrl: './project-detail.scss',
 })

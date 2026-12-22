@@ -26,7 +26,7 @@ import { Component, input, output } from '@angular/core';
   `,
   styles: `
     :host { display: block; padding: 40px 20px; text-align: center; color: var(--ink-soft); }
-    h3 { color: var(--ink); }
+    h3 { color: var(--ink); font-size: 17px; }
     p { margin: 4px auto 0; max-width: 52ch; }
     .btn { margin-top: 16px; }
     .loading { display: inline-flex; align-items: center; gap: 10px; }

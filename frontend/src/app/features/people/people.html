@@ -13,7 +13,7 @@
 </div>
 <section class="panel">
   <app-table [store]="list" [columns]="columns" caption="People">
-    <ng-template appCell="name" [appCellOf]="list.items()" let-u><strong>{{ u.name }}</strong><div class="muted">{{ u.email }}@if (u.job_title) {<br />{{ u.job_title }}}</div></ng-template>
+    <ng-template appCell="name" [appCellOf]="list.items()" let-u><div class="person"><app-avatar [name]="u.name" [dim]="!u.active" /><div><strong>{{ u.name }}</strong><div class="muted">{{ u.email }}@if (u.job_title) {<br />{{ u.job_title }}}</div></div></div></ng-template>
     <ng-template appCell="role" [appCellOf]="list.items()" let-u>{{ roles[u.role] }}</ng-template>
     <ng-template appCell="status" [appCellOf]="list.items()" let-u><app-badge [value]="u.active ? 'active' : 'inactive'" /></ng-template>
     <ng-template appCell="login" [appCellOf]="list.items()" let-u>{{ u.last_login_at ? (u.last_login_at | date: 'd MMM, HH:mm') : 'Never' }}</ng-template>

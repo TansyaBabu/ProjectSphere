@@ -40,7 +40,7 @@ export class ConfirmHost {
   `,
   styles: `
     .stack { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: grid; gap: 8px; width: min(380px, calc(100vw - 32px)); }
-    .toast { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 4px; background: var(--green); color: #fff; }
+    .toast { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: var(--radius-small); background: var(--green); color: #fff; box-shadow: var(--shadow-raised); }
     .error { background: var(--red); }
     button { padding: 0 4px; border: 0; background: none; color: inherit; font-size: 15px; cursor: pointer; }
   `,
