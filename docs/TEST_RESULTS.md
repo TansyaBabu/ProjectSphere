@@ -5,13 +5,13 @@ Recorded on 18 December 2026 with Go 1.24.7, Node.js 22, PostgreSQL 16 and Chrom
 | Suite | Passed | Failed |
 | --- | --- | --- |
 | Backend: unit, integration, security | 51 | 0 |
-| Angular | 86 | 0 |
+| Angular | 112 | 0 |
 | End to end, on the production build | 3 | 0 |
 
 | Coverage | Statements | Branches | Functions | Lines |
 | --- | --- | --- | --- | --- |
 | Backend, `internal/` | 85.8% | | | |
-| Angular, every file in `src/app` | 90.1% | 90.6% | 73.6% | 93.6% |
+| Angular, every file in `src/app` | 96.0% | 92.4% | 94.0% | 97.8% |
 
 Generated Ent code is not counted. Go measures statements only, so the other backend columns are empty. `npm run test:coverage` fails if Angular coverage drops below the limits in `angular.json`.
 
@@ -23,7 +23,7 @@ As a check of the security tests, the tenant filter in `ent/schema/mixin.go` was
 | --- | --- | --- |
 | Docker Compose | Windows with Docker Desktop | Database, backend and frontend started healthy; sign-in worked; a file was uploaded and downloaded |
 | GitHub Actions | [Actions tab](https://github.com/TansyaBabu/ProjectSphere/actions) | backend, frontend and e2e jobs passed |
-| Angular tests with coverage | Windows laptop | 86 of 86 passed; statements 90.07%, branches 90.56%, functions 73.61%, lines 93.62% |
+| Angular tests with coverage | Windows laptop | 86 of 86 passed; statements 90.07%, branches 90.56%, functions 73.61%, lines 93.62%. This was before the 26 tests in `features/edges.spec.ts` were added |
 
 ## Load test
 
@@ -228,6 +228,33 @@ PASSED
 - core/ui/validators.spec.ts > validators > project code A-B
 - core/ui/validators.spec.ts > validators > wants the end date on or after the start date
 - core/ui/validators.spec.ts > validators > prefers the words of the server
+
+- features/edges.spec.ts > routes > loads a real page behind every lazy route
+- features/edges.spec.ts > routes > protects both areas with a guard and gives every page a title
+- features/edges.spec.ts > routes > names the browser tab after the page
+- features/edges.spec.ts > search and filters reach the server > on projects
+- features/edges.spec.ts > search and filters reach the server > on people
+- features/edges.spec.ts > search and filters reach the server > on organizations
+- features/edges.spec.ts > search and filters reach the server > on activity history
+- features/edges.spec.ts > search and filters reach the server > on tasks, including overdue only
+- features/edges.spec.ts > search and filters reach the server > on notifications, with pages
+- features/edges.spec.ts > failures are explained, and pages can load again > notifications: an alert without a target refreshes the list, and errors can be retried
+- features/edges.spec.ts > failures are explained, and pages can load again > platform settings: retry after a failed load, show a refused save
+- features/edges.spec.ts > failures are explained, and pages can load again > organization detail: refused save, refused status change, support view, retry
+- features/edges.spec.ts > failures are explained, and pages can load again > organization page: refused saves are shown, and a failed load can be retried
+- features/edges.spec.ts > failures are explained, and pages can load again > organization page: a refused support grant shows its reason
+- features/edges.spec.ts > project page > can be loaded again after an error
+- features/edges.spec.ts > project page > edits the project, or closes the form without saving
+- features/edges.spec.ts > project page > creates a task and reloads the list and the progress
+- features/edges.spec.ts > project page > explains why a person cannot be added
+- features/edges.spec.ts > task page > can be loaded again after an error
+- features/edges.spec.ts > task page > loads more comments on request
+- features/edges.spec.ts > task page > edits the task, or closes the form without saving
+- features/edges.spec.ts > task page > shows the new status after a move
+- features/edges.spec.ts > task page > explains every refused action
+- features/edges.spec.ts > dialogs > closes with its button and with Escape
+- features/edges.spec.ts > dialogs > people: closes the person and password forms without saving
+- features/edges.spec.ts > dialogs > projects and organizations: the new-item form closes and clears the address
 
 ## End to end
 
