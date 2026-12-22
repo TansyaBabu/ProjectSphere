@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph browser["Browser: Angular app"]
+        direction TB
+        pages["Feature pages, lazy loaded<br/>admin area, tenant area"]
+        guards["Route guards<br/>role and permission"]
+        stores["AuthStore, ListStore<br/>signals and RxJS"]
+        intercept["HTTP interceptors<br/>JWT, common errors"]
+        pages --> guards
+        pages --> stores --> intercept
+    end
+    nginx["Nginx<br/>static files, reverse proxy, security headers"]
+    subgraph api["Go API: Gin"]
+        direction TB
+        mw["Middleware<br/>request id, log, recovery, CORS, errors"]
+        authn["Authenticate<br/>verify JWT, load session, user, tenant and permissions,<br/>put tenant scope in the context"]
+        role["RequireRole<br/>platform or tenant area"]
+        handlers["Handlers<br/>bind and validate DTOs"]
+        services["Services<br/>business rules, record permissions,<br/>transactions, audit, notifications"]
+        repos["Repositories<br/>queries, visibility, search, sort, pages"]
+        ent["Ent client<br/>interceptors and hooks add the tenant filter;<br/>no scope means no query"]
+        mw --> authn --> role --> handlers --> services --> repos --> ent
+    end
+    db[("PostgreSQL<br/>composite foreign keys keep<br/>references inside one tenant")]
+    files[("File storage<br/>private, random names")]
+    intercept -- "HTTPS, JSON" --> nginx --> mw
+    ent --> db
+    services --> files
